@@ -14,7 +14,18 @@ bytemuck.workspace = true
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 glow.workspace = true
 wasm-bindgen.workspace = true
-web-sys = { workspace = true, features = ["Document", "Element", "HtmlCanvasElement", "WebGl2RenderingContext", "Window"] }
+web-sys = { workspace = true, features = [
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlCanvasElement",
+    "Location",
+    "WebGl2RenderingContext",
+    "WebGlContextAttributes",
+    "WebGlPowerPreference",
+    "Window",
+] }
 
 [dev-dependencies]
 brick-fixtures.workspace = true

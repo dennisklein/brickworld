@@ -1,37 +1,47 @@
 //! Rendering. Draws the world with WebGL 2 (GEN-01): plastic look, shadows, glass,
-//! sky, studio, ghost and overlays (VIS, G-10 to G-17, C-05, C-06).
+//! sky, studio floor, ghost and overlays (VIS, C-05, C-08, C-09, G-04, G-16, G-22).
 //!
-//! This file is a stub: it has the function that `brickgame` calls. The stub renderer
-//! in `plain.rs` draws bricks and terrain meshes with flat colors, so the other
-//! threads see their work. It has no ghost, no overlays, no shadows, no glass and no
-//! levels of detail. The Rendering thread replaces it and keeps the name and type of
-//! [`create_renderer`]. See `CLAUDE.md` for the rules.
+//! | File           | Content                                                        |
+//! | -------------- | -------------------------------------------------------------- |
+//! | `view.rs`      | camera, clip volumes, shadow maps, the edge of the world       |
+//! | `bricks.rs`    | the bricks of the world in groups of equal shapes              |
+//! | `chunk.rs`     | terrain meshes and previews of blocks                          |
+//! | `shapes.rs`    | studs and tubes of terrain                                     |
+//! | `overlay.rs`   | boxes of overlays                                              |
+//! | `sky.rs`       | the skies and their light                                      |
+//! | `quality.rs`   | keeps the frame rate                                           |
+//! | `gl/`          | all calls of WebGL. `gl/mod.rs` has the order of the passes    |
+//! | `shaders/`     | the shader programs. `light.glsl` has the plastic look         |
 //!
 //! The code that calls WebGL compiles only for WebAssembly. On the developer PC,
 //! [`create_renderer`] gives a renderer that draws nothing, so tests can run.
+//!
+//! The example `gallery` is a page that shows all parts of the look without the other
+//! modules. See `examples/gallery.rs`.
+//!
+//! ADDRESS. `?quality=0` in the address of the page keeps the best quality at each
+//! frame rate. The steps go from 0 to 5. Use it for screenshots: a browser without a
+//! graphics card starts with the fastest step.
 
 use brick_core::render::RenderHost;
 
-// The WebGL renderer that replaces the stub uses these files.
-#[allow(dead_code)]
-mod bricks;
-#[allow(dead_code)]
-mod chunk;
-#[allow(dead_code)]
-mod overlay;
-#[allow(dead_code)]
-mod quality;
-#[allow(dead_code)]
-mod shapes;
-#[allow(dead_code)]
-mod sky;
-#[allow(dead_code)]
-mod view;
-// Only the WebGL code and the tests use the mesh functions.
+// Only the WebGL code and the tests use these files.
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-mod mesh;
+mod bricks;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+mod chunk;
 #[cfg(target_arch = "wasm32")]
-mod plain;
+mod gl;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+mod overlay;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+mod quality;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+mod shapes;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+mod sky;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+mod view;
 
 /// Why the renderer did not start, as a text for the player.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -50,7 +60,7 @@ impl std::error::Error for RenderError {}
 pub fn create_renderer() -> Result<Box<dyn RenderHost>, RenderError> {
     #[cfg(target_arch = "wasm32")]
     {
-        Ok(Box::new(plain::PlainRenderer::new()?))
+        Ok(Box::new(gl::GlRenderer::new()?))
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
