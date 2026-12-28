@@ -13,6 +13,7 @@
 //!   sends `Cancel` and sets `pointer_locked` in the game state to false.
 
 use crate::state::GameState;
+use crate::units::HOLD_TO_CONFIRM_SECONDS;
 
 /// Something that the player can do with a key or a mouse button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -270,6 +271,28 @@ impl InputState {
     }
 }
 
+/// G-09, G-26: the player holds a key or a button for [`HOLD_TO_CONFIRM_SECONDS`] to
+/// confirm an action that removes much work.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Hold {
+    seconds: f64,
+}
+
+impl Hold {
+    /// Each frame. True one time, when the player held it long enough. After that, the
+    /// player must let go before it starts again.
+    pub fn update(&mut self, held: bool, dt: f64) -> bool {
+        let before = self.seconds;
+        self.seconds = if held { before + dt } else { 0.0 };
+        before < HOLD_TO_CONFIRM_SECONDS && self.seconds >= HOLD_TO_CONFIRM_SECONDS
+    }
+
+    /// 0 to 1, for the display.
+    pub fn progress(&self) -> f64 {
+        (self.seconds / HOLD_TO_CONFIRM_SECONDS).min(1.0)
+    }
+}
+
 /// Reads the keyboard and the mouse of the browser.
 pub trait InputSource {
     /// Moves what came since the last call into `input`, and sets `pointer_locked`
@@ -362,5 +385,17 @@ mod tests {
         let released: Vec<Action> = input.events.iter().map(|event| event.action).collect();
         assert_eq!(released, [Action::MoveForward, Action::MoveDown]);
         assert!(input.events.iter().all(|event| event.phase == ActionPhase::Release));
+    }
+
+    #[test]
+    fn g_26_a_hold_confirms_one_time_after_one_second() {
+        let mut hold = Hold::default();
+        assert!(!hold.update(true, 0.75));
+        assert_eq!(hold.progress(), 0.75);
+        assert!(!hold.update(false, 0.75), "the player let go");
+        assert!(!hold.update(true, 0.75));
+        assert!(hold.update(true, 0.25));
+        assert!(!hold.update(true, 5.0), "only one time");
+        assert_eq!(hold.progress(), 1.0);
     }
 }
