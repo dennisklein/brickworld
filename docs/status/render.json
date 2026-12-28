@@ -1,3 +1,104 @@
 {
-  "items": {}
+  "items": {
+    "VIS-01": {
+      "status": "done",
+      "note": "shaders/light.glsl: strong color, a soft and a sharp highlight, and a small reflection of the sky."
+    },
+    "VIS-02": {
+      "status": "done",
+      "note": "A fixed sun with 3 shadow maps from near to far. Soft edges that do not flicker when the camera moves."
+    },
+    "VIS-03": {
+      "status": "done",
+      "note": "contact.frag darkens corners. brick.frag draws a thin dark joint at the edges of each brick. Glass gets neither."
+    },
+    "VIS-04": {
+      "status": "done",
+      "note": "Shine, brighter rims and no shadow. A print on a transparent brick stays opaque."
+    },
+    "VIS-05": {
+      "status": "done",
+      "note": "sky.rs and sky.frag: a blue gradient with a sun, or a black sky with stars and a distant sun."
+    },
+    "VIS-06": {
+      "status": "done",
+      "note": "4 samples for each pixel. Highlights can be brighter than white, and a curve brings them back to the screen without a change of the plastic colors."
+    },
+    "VIS-07": {
+      "status": "done",
+      "note": "A stud has a fine shape, then a simple one, then it becomes flat and the block shader draws it as an image. Distant bricks use the simple shape of the pack."
+    },
+    "VIS-08": {
+      "status": "done",
+      "note": "No fog. Only the last chunk fades (G-16)."
+    },
+    "C-05": {
+      "status": "done",
+      "note": "The blue sky, the night sky of the panel switch, and the star sky of the studio."
+    },
+    "C-08": {
+      "status": "done",
+      "note": "The brightness changes only with the setting UI-05."
+    },
+    "C-09": {
+      "status": "partial",
+      "note": "The renderer draws the thin red box as an outline. The Terrain tool sends it and hides the blocks."
+    },
+    "C-06": {
+      "status": "done",
+      "note": "The ghost is green or red. The UI has the label and the crosshairs."
+    },
+    "UI-04": {
+      "status": "done",
+      "note": "The shader draws thin lines between blocks, not on tiles and undersides. The panel has the checkbox."
+    },
+    "UI-05": {
+      "status": "done",
+      "note": "The shader changes the brightness of each block, with its studs and tubes. The panel has the checkbox."
+    },
+    "COL-02": {
+      "status": "done",
+      "note": "Bricks, terrain blocks and studs in Trans Neon Orange are transparent."
+    },
+    "COL-07": {
+      "status": "partial",
+      "note": "Parts with a fixed color keep it. The brick pack must give these colors."
+    },
+    "WLD-06": {
+      "status": "partial",
+      "note": "The renderer draws round studs. The terrain gives their positions."
+    },
+    "WLD-08": {
+      "status": "partial",
+      "note": "The renderer draws the tubes. The terrain gives their positions and the rims."
+    },
+    "TER-09": {
+      "status": "partial",
+      "note": "The renderer draws translucent blocks with small studs, or flat for tiles. The Terrain tool sends them."
+    },
+    "PRT-02": {
+      "status": "partial",
+      "note": "The renderer draws the ghost with the shape of the brick. The Brick tool sends it."
+    },
+    "OBJ-02": {
+      "status": "partial",
+      "note": "In the studio, the renderer shows only the build, below the star sky."
+    },
+    "G-04": {
+      "status": "partial",
+      "note": "The renderer draws the stud grid and an arrow in front of the build that follows World::studio_front. The button is open."
+    },
+    "G-16": {
+      "status": "done",
+      "note": "Terrain and bricks fade into the sky in the last chunk before the render distance."
+    },
+    "G-22": {
+      "status": "partial",
+      "note": "quality.rs: a slow game first makes distant studs simpler, then other details. The measured scene with 5,000 bricks and render distance 8 has 150 draw calls and 1.3 million triangles. A measurement of 60 FPS on a real graphics card is open."
+    },
+    "B-07": {
+      "status": "done",
+      "note": "WebGL 2 through glow. Equal bricks are in one draw call."
+    }
+  }
 }
