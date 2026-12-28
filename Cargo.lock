@@ -118,6 +118,8 @@ version = "0.1.0"
 dependencies = [
  "brick-core",
  "brick-fixtures",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

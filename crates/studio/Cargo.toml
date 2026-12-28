@@ -10,6 +10,22 @@ rust-version.workspace = true
 [dependencies]
 brick-core.workspace = true
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen.workspace = true
+web-sys = { workspace = true, features = [
+  "Document",
+  "Element",
+  "Event",
+  "EventTarget",
+  "HtmlButtonElement",
+  "HtmlElement",
+  "HtmlInputElement",
+  "KeyboardEvent",
+  "MouseEvent",
+  "Node",
+  "Window",
+] }
+
 [dev-dependencies]
 brick-fixtures.workspace = true
 
