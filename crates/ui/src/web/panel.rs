@@ -289,11 +289,7 @@ impl Panel {
             model::tool_name(state).to_string(),
             state.color.info().name.to_string(),
             model::save_status(frame.save.status()).to_string(),
-            format!(
-                "{}, scenery {}",
-                frame.world.player_brick_count(),
-                frame.world.scenery_brick_count()
-            ),
+            model::brick_counts(frame.world),
         ];
         set_all(&mut self.live, &live);
         if let Some(def) = part.filter(|_| shown.held) {

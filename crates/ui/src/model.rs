@@ -8,6 +8,7 @@ use brick_core::snap::SnapMode;
 use brick_core::state::{GameState, Place, ToolId};
 use brick_core::tools::ToolStatus;
 use brick_core::units::{CHUNK_STUDS, PLATE, STUD};
+use brick_core::world::{Frame, World};
 
 /// UI-02: the name of the active tool. Tile mode shows only with the Terrain tool,
 /// because it does nothing in the others.
@@ -54,6 +55,13 @@ pub fn save_status(status: SaveStatus) -> &'static str {
         SaveStatus::ReadOnly => "Off, a different tab has the world",
         SaveStatus::Error => "Not saved",
     }
+}
+
+/// UI-07: the bricks of the player in the world, and the scenery bricks. The build in
+/// the studio does not count: the studio panel has its own number (OBJ-04).
+pub fn brick_counts(world: &World) -> String {
+    let own = world.player_brick_count() - world.frame_len(Frame::Studio);
+    format!("{own}, scenery {}", world.scenery_brick_count())
 }
 
 /// UI-07: width x depth in studs and height in plates.
@@ -176,6 +184,31 @@ mod tests {
         assert_eq!(tool_name(&state), "Terrain, smooth tiles");
         state.tool = ToolId::Delete;
         assert_eq!(tool_name(&state), "Delete");
+    }
+
+    #[test]
+    fn ui_07_the_brick_count_of_the_world_has_no_studio_bricks() {
+        use brick_core::colors::ColorId;
+        use brick_core::glam::IVec3;
+        use brick_core::rot::Rot;
+        use brick_core::world::BrickInit;
+
+        let pack = brick_fixtures::fixture_pack();
+        let part = pack.parts().next().unwrap();
+        let mut world = World::new();
+        let brick = |frame| BrickInit {
+            part,
+            color: ColorId::RED,
+            pos: IVec3::ZERO,
+            rot: Rot::IDENTITY,
+            frame,
+        };
+        world.add_brick(brick(Frame::World)).unwrap();
+        world.add_brick(brick(Frame::Studio)).unwrap();
+        assert_eq!(brick_counts(&world), "1, scenery 0");
+        // OBJ-09: the bricks of a spawned object are in the world.
+        world.spawn_studio(DVec3::ZERO, brick_core::glam::DQuat::IDENTITY).unwrap();
+        assert_eq!(brick_counts(&world), "2, scenery 0");
     }
 
     #[test]
