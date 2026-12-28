@@ -8,17 +8,19 @@
 //! | `mesh.rs`     | The mesh of a chunk                                                  |
 //! | `scenery.rs`  | Trees and plants                                                     |
 //! | `world.rs`    | The `Terrain` service: loads and changes chunks in small parts       |
+//! | `area.rs`     | The box of a drag                                                    |
+//! | `tool.rs`     | The Terrain tool                                                     |
 //! | `clock.rs`    | The time, for the limit of the work in one frame                     |
 
+mod area;
 mod blocks;
 mod clock;
 mod generate;
 mod mesh;
 mod scenery;
+mod tool;
 mod world;
 
-use brick_core::null::NullTool;
-use brick_core::state::ToolId;
 use brick_core::terrain::Terrain;
 use brick_core::tools::Tool;
 
@@ -28,8 +30,6 @@ pub fn create_terrain(seed: u32) -> Box<dyn Terrain> {
 }
 
 /// Makes the Terrain tool (TER-01 to TER-10).
-///
-/// STUB: a tool that does nothing.
 pub fn terrain_tool() -> Box<dyn Tool> {
-    Box::new(NullTool(ToolId::Terrain))
+    Box::new(tool::TerrainTool::default())
 }
