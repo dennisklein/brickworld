@@ -77,7 +77,11 @@ version = "0.1.0"
 dependencies = [
  "brick-core",
  "brick-fixtures",
+ "js-sys",
  "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]

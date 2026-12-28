@@ -1,25 +1,35 @@
-//! Save. Keeps the world and the preferences in the browser, and as a file (SAV, B-05, B-06, G-24).
+//! Save. Keeps the world and the preferences in the browser, and as a file
+//! (SAV-01 to SAV-04, G-06, G-07, G-24, G-28, B-06).
 //!
-//! This file is a stub: it has the functions that `brickgame` calls, and they do
-//! nothing. The thread of this module replaces their bodies and keeps their names
-//! and types. See `CLAUDE.md` for the rules.
+//! - `format`: the bytes of the world file.
+//! - `preferences`: the text of the preferences.
+//! - `service`: when the game saves, and what the world buttons do. No browser calls.
+//! - `browser`: IndexedDB, the lock between tabs, the download, the file dialog, the
+//!   question and the notice.
+//!
+//! The module shows its own messages. A caller of the buttons does not ask the player.
 
-use brick_core::null::NullSave;
 use brick_core::save::SaveService;
 
-#[allow(dead_code)]
+// Only the browser part and the tests use these.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod format;
-#[allow(dead_code)]
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod preferences;
-#[allow(dead_code)]
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod service;
+
+#[cfg(target_arch = "wasm32")]
+mod browser;
 
 #[cfg(test)]
 mod testing;
 
-/// Makes the save service.
-///
-/// STUB: a service that stores nothing and loads nothing.
+/// Makes the save service. On the developer PC there is no browser, so the service
+/// stores nothing there.
 pub fn create_save() -> Box<dyn SaveService> {
-    Box::new(NullSave)
+    #[cfg(target_arch = "wasm32")]
+    return Box::new(service::Saver::new(browser::WebBrowser::new()));
+    #[cfg(not(target_arch = "wasm32"))]
+    Box::new(brick_core::null::NullSave)
 }
