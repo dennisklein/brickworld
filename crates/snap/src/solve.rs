@@ -18,7 +18,7 @@
 use crate::engine::{Engine, point_to_object};
 use crate::hash::FastSet;
 use crate::index::FrameIndex;
-use crate::shape::{Conn, Shape, inset, pocket_corners, stud_box, stud_hits_box};
+use crate::shape::{Conn, Shape, inset, pocket_corners, stud_box, stud_has_room, stud_hits_box};
 use brick_core::glam::{DVec3, IVec3};
 use brick_core::math::{Aabb, Ray};
 use brick_core::pack::ConnectorKind;
@@ -142,35 +142,41 @@ impl Scene<'_> {
             }
         }
         // A stud of the scene that goes into the held brick needs a socket or a tube
-        // there. This also keeps a brick off studs that are below its walls (G-14).
+        // there, or room in the hollow side of the brick. This keeps a brick off
+        // studs that are below its walls (G-14).
         let radius = DVec3::splat(f64::from(STUD_RADIUS));
         let near = Aabb::new(body.min - radius, body.max + radius);
         for stud in self.targets.iter().filter(|conn| conn.kind == ConnectorKind::Stud) {
             let local = stud.pos - pos;
             if near.contains(stud.pos.as_dvec3())
                 && held.stud_hits_body(local, stud.dir)
-                && !held.accepts_stud(local, stud.dir)
+                && held.refuses_stud(local, stud.dir)
             {
                 return true;
             }
         }
-        // The same for a stud of the held brick that goes into the scene.
+        // The same for a stud of the held brick that goes into the scene. Terrain is
+        // solid, so a stud goes into it only at a socket.
         for stud in held.conns.iter().filter(|conn| conn.kind == ConnectorKind::Stud) {
             let (at, facing) = (pos + stud.pos, stud.dir.opposite());
+            let place = self.has(ConnectorKind::Socket, at, facing)
+                || pocket_corners(stud.dir)
+                    .iter()
+                    .any(|corner| self.has(ConnectorKind::Tube, at + *corner, facing));
+            if place {
+                continue;
+            }
             let around = stud_box(at, stud.dir);
-            let hit = (on_terrain && ctx.terrain.box_hits_terrain(&around))
-                || self.index.query(&around, scratch).any(|entry| {
-                    ctx.pack.get(entry.part).is_some_and(|def| {
-                        entry.boxes(def).any(|other| stud_hits_box(at, stud.dir, &inset(&other)))
-                    })
-                });
-            let place = || {
-                self.has(ConnectorKind::Socket, at, facing)
-                    || pocket_corners(stud.dir)
-                        .iter()
-                        .any(|corner| self.has(ConnectorKind::Tube, at + *corner, facing))
-            };
-            if hit && !place() {
+            if on_terrain && ctx.terrain.box_hits_terrain(&around) {
+                return true;
+            }
+            let refused = self.index.query(&around, scratch).any(|entry| {
+                ctx.pack.get(entry.part).is_some_and(|def| {
+                    entry.boxes(def).any(|other| stud_hits_box(at, stud.dir, &inset(&other)))
+                        && !stud_has_room(at, stud.dir, entry.conns(def))
+                })
+            });
+            if refused {
                 return true;
             }
         }

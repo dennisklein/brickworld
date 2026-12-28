@@ -8,7 +8,7 @@ use brick_core::glam::{DVec3, IVec3};
 use brick_core::math::{Aabb, Ray};
 use brick_core::pack::{BrickDef, Connector, ConnectorKind};
 use brick_core::rot::{Axis, Rot};
-use brick_core::units::{HALF_STUD, STUD_HEIGHT, STUD_RADIUS};
+use brick_core::units::{HALF_STUD, STUD, STUD_HEIGHT, STUD_RADIUS};
 
 /// How much smaller a collision box is in a test, on each side. Thus bricks that touch
 /// do not collide, also when the boxes of a real brick are not exact.
@@ -238,11 +238,44 @@ impl Shape {
     pub fn stud_hits_body(&self, base: IVec3, dir: Axis) -> bool {
         self.boxes.iter().any(|b| stud_hits_box(base, dir, b))
     }
+
+    /// True when a stud that goes into the body has no place there.
+    pub fn refuses_stud(&self, base: IVec3, dir: Axis) -> bool {
+        !self.accepts_stud(base, dir) && !stud_has_room(base, dir, self.conns.iter().copied())
+    }
+}
+
+/// True when a stud that is in no socket has room in the hollow side of a brick with
+/// these connectors.
+///
+/// The collision boxes of a brick fill the hollow side that has its sockets, and a
+/// stud of the stud field below a dish, a tree or a wing is in that filled space
+/// without harm. So a stud has room when it is in the plane of the sockets, on the
+/// grid of one of them, and one stud or more away from each socket and tube. Nearer
+/// than that, it is in the wall around a socket (G-14). Off the grid it can be in
+/// an outer wall, for example the stud of a jumper below the glass of a windscreen.
+/// A brick without a socket in that plane has plastic there, for example a brick on
+/// its side.
+pub(crate) fn stud_has_room(base: IVec3, dir: Axis, conns: impl Iterator<Item = Conn>) -> bool {
+    let (i, facing) = (axis_index(dir), dir.opposite());
+    let mut on_grid = false;
+    for conn in conns {
+        if conn.kind == ConnectorKind::Stud || conn.dir != facing || conn.pos[i] != base[i] {
+            continue;
+        }
+        let offset = conn.pos - base;
+        if offset.length_squared() < STUD * STUD {
+            return false;
+        }
+        on_grid |= offset % STUD == IVec3::ZERO;
+    }
+    on_grid
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use brick_core::units::BRICK;
 
     fn ray(from: [f64; 3], to: [f64; 3]) -> Ray {
         let (from, to) = (DVec3::from(from), DVec3::from(to));
@@ -311,6 +344,31 @@ mod tests {
         // A stud below the box that points down.
         assert!(!stud_hits_box(IVec3::ZERO, Axis::NY, &body));
         assert!(stud_hits_box(IVec3::new(0, 26, 0), Axis::NY, &body));
+    }
+
+    #[test]
+    fn g_14_a_stud_has_room_only_away_from_the_sockets_of_a_hollow_side() {
+        let socket = |x: i32, z: i32| Conn {
+            kind: ConnectorKind::Socket,
+            pos: IVec3::new(x, -BRICK, z),
+            dir: Axis::NY,
+        };
+        let corners = [socket(-10, -10), socket(10, -10), socket(-10, 10), socket(10, 10)];
+        let room = |x: i32, y: i32, z: i32, dir: Axis| {
+            stud_has_room(IVec3::new(x, y, z), dir, corners.iter().copied())
+        };
+        // One stud away from the nearest socket, in the plane of the sockets.
+        assert!(room(30, -BRICK, 10, Axis::PY));
+        // Between two sockets, and in the center of the four.
+        assert!(!room(20, -BRICK, 0, Axis::PY));
+        assert!(!room(0, -BRICK, 0, Axis::PY));
+        // Half a stud off the grid of the sockets, where a wall can be.
+        assert!(!room(40, -BRICK, 0, Axis::PY));
+        assert!(!room(30, -BRICK, 20, Axis::PY));
+        // Not in the plane of the sockets, and from a side that has no sockets.
+        assert!(!room(30, -BRICK + 4, 10, Axis::PY));
+        assert!(!room(30, -BRICK, 10, Axis::NY));
+        assert!(!room(30, -BRICK, 10, Axis::PX));
     }
 
     #[test]
