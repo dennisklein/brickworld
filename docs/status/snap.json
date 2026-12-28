@@ -22,7 +22,7 @@
     },
     "SNP-06": {
       "status": "done",
-      "note": "The rule is the same for each brick with a socket in its center. The tests use the fixture brick 2 x 2, which has the connectors of the round 2 x 2 brick. See G-14."
+      "note": "The rule is the same for each brick with a socket in its center. The tests use the fixture brick 2 x 2, which has the connectors of the round 2 x 2 brick. Examined with the parts 3941, 4032a, 3942c and 87580 of the brick pack on a jumper, on a brick 1 x 1 and on a brick 2 x 4. See G-14."
     },
     "SNP-07": {
       "status": "done",
@@ -37,8 +37,8 @@
       "note": "The middle of the brick goes to the crosshair, on the outer side of the surface. Among poses that are almost equally near, the pose with more contacts wins. The pose of the frame before stays while it is almost as near as the nearest pose."
     },
     "SNP-10": {
-      "status": "partial",
-      "note": "The engine part is done: SnapMode::Manual selects the connection nearest to the point at the distance on the ray, also with the sky behind it, in the world, on objects and in the studio. The Brick tool sends the wheel and the keys to GameState::step_snap, and the panel shows the distance."
+      "status": "done",
+      "note": "SnapMode::Manual selects the connection nearest to the point at the distance on the ray, also with the sky behind it, in the world, on objects and in the studio. The Brick tool sends the wheel and the keys, and the panel shows the distance."
     },
     "C-01": {
       "status": "done",
@@ -49,16 +49,16 @@
       "note": "The engine examines connections only in solve. A deletion never changes other bricks. A brick in the air is a connection as before."
     },
     "C-03": {
-      "status": "partial",
-      "note": "The engine part is done: a ray that hits a brick of an object gives a pose in the frame of that object, at any angle, and the direction of the request is relative to the object. Such a brick collides only with the bricks of its object. The Brick tool draws the ghost with the pose of the object and adds the brick with Frame::Object."
+      "status": "done",
+      "note": "A ray that hits a brick of an object gives a pose in the frame of that object, at any angle, and the direction of the request is relative to the object. Such a brick collides only with the bricks of its object. The Brick tool draws the ghost with the pose of the object and adds the brick with Frame::Object. Not examined in the browser."
     },
     "G-14": {
       "status": "done",
-      "note": "A stud that goes into a body without a socket or a tube for it blocks the pose. Thus the center socket is free only on a stud that stands alone, and the brick uses its corner sockets in all other cases."
+      "note": "A stud below a brick needs a socket or a tube for it, or room: it must be on the grid of the sockets of that side and one stud or more away from each of them. Thus the center socket is free only on a stud that stands alone, and the brick uses its corner sockets in all other cases. Examined with the round bricks and plates 2 x 2 of the brick pack."
     },
     "PRT-03": {
       "status": "partial",
-      "note": "SnapStatus::Blocked for a brick or terrain in the way, with the pose where the ghost shows."
+      "note": "SnapStatus::Blocked for a brick or terrain in the way, with the pose where the ghost shows. Examined with the 80 bricks of the pack: each one goes on flat terrain and on a brick 2 x 4, except 4229, which has no socket below and only hangs, and 3475b on flat terrain, because its engine is below its plate."
     },
     "PRT-04": {
       "status": "partial",
@@ -66,7 +66,7 @@
     },
     "PRT-07": {
       "status": "partial",
-      "note": "SnapEngine::raycast gives the brick below the crosshair: bodies and studs, in the world, on objects and in the studio."
+      "note": "SnapEngine::raycast gives the brick below the crosshair: bodies and studs, in the world, on objects and in the studio. A ray in the plane between two bricks that touch hits them."
     },
     "OBJ-05": {
       "status": "partial",

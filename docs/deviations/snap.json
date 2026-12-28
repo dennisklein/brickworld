@@ -52,6 +52,14 @@
       ],
       "what": "A row of studs between the tubes of a brick 2 x N (the brick half a stud off) is not a connection.",
       "why": "The contract has three connector kinds: stud, socket and tube between four studs. The feature list does not ask for more."
+    },
+    {
+      "ids": [
+        "PRT-03",
+        "G-14"
+      ],
+      "what": "A stud that has no socket can be below the hollow side of a brick, if it is on the grid of the sockets of that side and one stud or more away from each socket and tube. So the wing 4 x 9 (2413) goes on a full field of studs. The real part cannot do this, because it has no notches for studs below its slanted edges.",
+      "why": "The collision boxes of the brick pack fill the hollow side of a brick. Without this rule the dish 4 x 4, the pyramidal tree and the wing 4 x 9 cannot go on terrain, which is a full field of studs."
     }
   ]
 }
