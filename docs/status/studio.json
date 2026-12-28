@@ -1,3 +1,120 @@
 {
-  "items": {}
+  "items": {
+    "OBJ-01": {
+      "status": "done",
+      "note": "World keeps the bricks of an object in their own frame, and the object moves as one unit."
+    },
+    "OBJ-02": {
+      "status": "done",
+      "note": "O opens the studio. The renderer hides the world, and world generation stops."
+    },
+    "OBJ-03": {
+      "status": "done",
+      "note": "The camera module has the studio camera, and the renderer draws the floor (G-04)."
+    },
+    "OBJ-04": {
+      "status": "done",
+      "note": "Brick count, brick and color buttons, remove switch, front arrow, discard, spawn and back. The buttons need a free mouse (Esc)."
+    },
+    "OBJ-05": {
+      "status": "done",
+      "note": "The Brick tool and the snap engine do this. Examined in the browser."
+    },
+    "OBJ-06": {
+      "status": "done",
+      "note": "The Brick tool and the snap engine do this. Examined in the browser."
+    },
+    "OBJ-07": {
+      "status": "done",
+      "note": "The tools of the world work in the studio. The remove switch selects the Delete tool."
+    },
+    "OBJ-08": {
+      "status": "done",
+      "note": "The second Esc and the button go back to the world. G-09 keeps the build."
+    },
+    "OBJ-09": {
+      "status": "done",
+      "note": "Enter or the button. The bricks keep their poses in the object."
+    },
+    "OBJ-10": {
+      "status": "done",
+      "note": "No function moves an object into the studio."
+    },
+    "REM-01": {
+      "status": "done",
+      "note": "J takes the object at the crosshair. Without an object, the crosshair shows \"Point at an object\"."
+    },
+    "REM-02": {
+      "status": "done",
+      "note": "The box \"Object Control\" at the right edge."
+    },
+    "REM-03": {
+      "status": "done",
+      "note": "crates/remote/src/chase.rs. The distance comes from the size of all bricks of the object."
+    },
+    "REM-04": {
+      "status": "done",
+      "note": "The place Remote turns off the tools, the pickers, the studio and the key H."
+    },
+    "REM-05": {
+      "status": "done",
+      "note": "Yaw and pitch, without roll. The object turns around its center."
+    },
+    "REM-06": {
+      "status": "done",
+      "note": "The same flight code as for the camera. Shift flies down (B-03)."
+    },
+    "REM-07": {
+      "status": "done",
+      "note": "20 studs per second with a soft start and stop."
+    },
+    "REM-08": {
+      "status": "done",
+      "note": "No collision test. The object stays where the player leaves it."
+    },
+    "REM-09": {
+      "status": "done",
+      "note": "J or Esc. The camera of the world does not change during remote control."
+    },
+    "C-11": {
+      "status": "done",
+      "note": "The studio panel shows the held brick, its rotation and the snap distance."
+    },
+    "G-04": {
+      "status": "done",
+      "note": "The button turns the front arrow by 90 degrees. The renderer draws the floor and the arrow."
+    },
+    "G-05": {
+      "status": "done",
+      "note": "crates/studio/src/spawn.rs. An object also goes above other objects, and high enough that nothing hides it."
+    },
+    "G-09": {
+      "status": "done",
+      "note": "The build stays when the player leaves. Hold the Discard button for one second to empty the studio."
+    },
+    "G-10": {
+      "status": "done",
+      "note": "Nothing divides a build. An empty studio starts with a free first brick."
+    },
+    "G-17": {
+      "status": "done",
+      "note": "Objects have the same soft limits as the camera."
+    },
+    "G-23": {
+      "status": "done",
+      "note": "The fast flight also works for objects."
+    },
+    "G-26": {
+      "status": "done",
+      "note": "Hold Delete or Backspace. A red bar in the box shows the time."
+    },
+    "G-27": {
+      "status": "done",
+      "note": "G parks the object. It goes up until no terrain, brick or other object is in the way."
+    },
+    "CAM-08": {
+      "status": "done",
+      "note": "Studio: the first Esc frees the mouse and the second one leaves. Remote control: Esc releases the object."
+    }
+  }
 }
