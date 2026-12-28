@@ -1,3 +1,64 @@
 {
-  "items": {}
+  "items": {
+    "CAM-01": {
+      "status": "done",
+      "note": "crates/core/src/flight.rs and crates/camera. Shift flies down (B-03)."
+    },
+    "CAM-02": {
+      "status": "done",
+      "note": "The camera never reads blocks or bricks."
+    },
+    "CAM-03": {
+      "status": "done",
+      "note": "The pitch limit is 89.5 degrees. The setting mouse_sensitivity changes the speed."
+    },
+    "CAM-04": {
+      "status": "done",
+      "note": "units.rs has the 70 degrees (vertical), and the renderer uses them."
+    },
+    "CAM-05": {
+      "status": "done",
+      "note": "The left click that captures the mouse gives no action."
+    },
+    "CAM-06": {
+      "status": "done",
+      "note": "Loss of the focus, a hidden page and a free mouse release all keys."
+    },
+    "CAM-08": {
+      "status": "partial",
+      "note": "Esc gives Cancel: the picker closes, or the mouse becomes free and the tool stops. The studio part belongs to its thread."
+    },
+    "OBJ-03": {
+      "status": "partial",
+      "note": "The studio has its own fly camera that starts at an angle. The floor is open."
+    },
+    "G-17": {
+      "status": "done",
+      "note": "The camera stops softly 100 plates above and below the world. Objects can use the same code."
+    },
+    "G-23": {
+      "status": "done",
+      "note": "20 studs per second, and 80 after two quick pushes of W. Objects can use the same code."
+    },
+    "G-28": {
+      "status": "partial",
+      "note": "H goes to the start point. The save thread stores the camera position."
+    },
+    "B-03": {
+      "status": "done",
+      "note": "Shift flies down, but not during a terrain drag. Keys with Ctrl or Alt go to the browser."
+    },
+    "B-04": {
+      "status": "partial",
+      "note": "Esc cancels and frees the mouse. The text \"Click to continue\" is open."
+    },
+    "B-08": {
+      "status": "partial",
+      "note": "Keys are positions. Chrome and Edge give the letters, and the other browsers give the letter after the first push of a key. The help is open."
+    },
+    "B-10": {
+      "status": "partial",
+      "note": "The context menu, the middle-button scroll and the page scroll are off. It was tested in Chrome. A test in Firefox is open."
+    }
+  }
 }

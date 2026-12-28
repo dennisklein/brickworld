@@ -1,0 +1,11 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "CAM-03"
+      ],
+      "what": "The pitch stops at 89.5 degrees, a little before straight up and straight down.",
+      "why": "The feature list says \"just past\" straight up. At or past 90 degrees the left and right sides of the view change places, which is the flip that the limit must prevent."
+    }
+  ]
+}
