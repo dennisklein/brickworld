@@ -1,3 +1,56 @@
 {
-  "items": {}
+  "items": {
+    "PRT-01": {
+      "status": "done",
+      "note": "F starts the Brick tool from each other tool."
+    },
+    "PRT-02": {
+      "status": "done",
+      "note": "The ghost shows the pose of the snap engine for this frame. One click places one brick, only when the ghost is green."
+    },
+    "PRT-03": {
+      "status": "done",
+      "note": "\"Blocked\" shows below the crosshair and in the panel."
+    },
+    "PRT-04": {
+      "status": "done",
+      "note": "Without a connection the ghost is red, with the text \"No connection\". C-02: the rule applies only to the click."
+    },
+    "PRT-05": {
+      "status": "done",
+      "note": "Q and the left arrow turn the brick counter-clockwise from above, E and the right arrow clockwise."
+    },
+    "PRT-06": {
+      "status": "done",
+      "note": "The up arrow moves the top of the brick away from the player, the down arrow to the player. The tilt axis is the axis of the frame nearest to the right side of the view."
+    },
+    "PRT-07": {
+      "status": "done",
+      "note": "One right click deletes one brick: of the world, of an object, of the studio build or of the scenery. A terrain block in front of a brick protects it."
+    },
+    "SNP-10": {
+      "status": "done",
+      "note": "Wheel 0.5 studs, [ and ] 0.25 studs. The first step starts at the distance of the ghost."
+    },
+    "SNP-11": {
+      "status": "done",
+      "note": "Middle click or 0."
+    },
+    "OBJ-07": {
+      "status": "partial",
+      "note": "The Brick tool works in the studio with the same keys. It places and deletes only bricks of the build."
+    },
+    "C-03": {
+      "status": "done",
+      "note": "The ghost is in the frame of the object, and the brick joins it. A turn uses the axes of the object that are nearest to \"up\" and \"right\" of the player."
+    },
+    "C-06": {
+      "status": "done",
+      "note": "A red ghost always has the text \"Blocked\" or \"No connection\"."
+    },
+    "G-13": {
+      "status": "partial",
+      "note": "The Brick tool: 140 studs, or the edge of the visible world. For a target behind that, the crosshair is pale and there is no ghost."
+    }
+  }
 }
