@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/dennisklein/brickworld"
+rust-version = "1.90"
+
+# All crates take their dependencies from this list, so the versions are the same
+# everywhere. Cargo.lock is shared by all threads: add a crate here only if you must.
+[workspace.dependencies]
+brick-core = { path = "crates/core" }
+brick-fixtures = { path = "crates/fixtures" }
+brick-pack = { path = "crates/pack" }
+brick-snap = { path = "crates/snap" }
+brick-terrain = { path = "crates/terrain" }
+brick-render = { path = "crates/render" }
+brick-input = { path = "crates/input" }
+brick-camera = { path = "crates/camera" }
+brick-ui = { path = "crates/ui" }
+brick-save = { path = "crates/save" }
+brick-tools = { path = "crates/tools" }
+brick-studio = { path = "crates/studio" }
+brick-remote = { path = "crates/remote" }
+brick-audio = { path = "crates/audio" }
+brick-start = { path = "crates/start" }
+
+glam = "0.34"
+glow = "0.18"
+bytemuck = { version = "1.25", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2.131"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = "0.3"
+console_error_panic_hook = "0.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+
+# Some crates of the list above wait for the module that uses them.
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+# Not "true": wasm-bindgen reads the WebAssembly features from a custom section.
+strip = "debuginfo"
+
+# Dependencies are fast also in a debug build, so dev mode stays playable.
+[profile.dev.package."*"]
+opt-level = 2

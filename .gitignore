@@ -1,0 +1,7 @@
+target/
+dist/
+.DS_Store
+
+# LDraw and LDCad source libraries are downloaded by the brick pack build.
+# They never go into the repository.
+data/
