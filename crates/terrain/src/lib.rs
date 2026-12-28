@@ -1,8 +1,16 @@
-//! Terrain. Makes the block terrain (WLD), its meshes and the Terrain tool (TER).
+//! Terrain. Makes the block terrain (WLD), its meshes, its scenery and the Terrain
+//! tool (TER).
 //!
-//! This file is a stub: it has the functions that `brickgame` calls, and they do
-//! nothing. The thread of this module replaces their bodies and keeps their names
-//! and types. See `CLAUDE.md` for the rules.
+//! | File          | Content                                                              |
+//! | ------------- | -------------------------------------------------------------------- |
+//! | `generate.rs` | The ground from the seed: heights, layers, deep spots                |
+//! | `blocks.rs`   | The cells that the player changed, and the reader for all cells      |
+
+// The service that uses these modules is still a stub.
+#![allow(dead_code)]
+
+mod blocks;
+mod generate;
 
 use brick_core::null::{NullTerrain, NullTool};
 use brick_core::state::ToolId;
