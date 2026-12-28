@@ -11,6 +11,8 @@ use brick_core::save::SaveService;
 mod format;
 #[allow(dead_code)]
 mod preferences;
+#[allow(dead_code)]
+mod service;
 
 #[cfg(test)]
 mod testing;
