@@ -1,0 +1,34 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "VIS-01",
+        "CAT-02"
+      ],
+      "what": "The shading gives each brick a small round edge and a thin dark joint. The LDraw model does not have them.",
+      "why": "LDraw models have sharp edges and no gap (SNP-01). Without this, a wall of bricks with one color looks like one large box."
+    },
+    {
+      "ids": [
+        "PRT-02",
+        "PRT-03"
+      ],
+      "what": "The part of the ghost that is behind or in other bricks also shows, a little for a green ghost and clearly for a red one.",
+      "why": "A blocked brick is mostly inside other bricks. The player must see where it is."
+    },
+    {
+      "ids": [
+        "VIS-07"
+      ],
+      "what": "The browser without a graphics card starts with the lowest quality. The address parameter quality=0 keeps the best quality.",
+      "why": "Without a graphics card, the best quality has less than 1 frame per second. Screenshots and tests can still select it."
+    },
+    {
+      "ids": [
+        "UI-05"
+      ],
+      "what": "The renderer calculates the brightness of each block from its position. It ignores the shades field of the terrain mesh.",
+      "why": "The terrain can then merge equal faces, which makes the meshes much smaller."
+    }
+  ]
+}
