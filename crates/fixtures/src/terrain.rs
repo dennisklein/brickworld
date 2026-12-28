@@ -16,8 +16,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// A world that is full of green blocks below the ground level and empty above it.
 /// It keeps the changes of `set_blocks`, and it obeys the full [`Terrain`] contract
-/// except for two things: it has no scenery, and its meshes are rough (the top of
-/// the ground, and a box for each block that was put above or into it).
+/// except for these things: it has no scenery, it does not hide blocks during a delete
+/// drag, and its meshes are rough (the top of the ground, and a box for each block that
+/// was put above or into it).
 pub struct FlatTerrain {
     seed: u32,
     /// Changed cells, by chunk and by index in the chunk.
@@ -167,6 +168,8 @@ impl Terrain for FlatTerrain {
             self.revision += 1;
         }
     }
+
+    fn hide_box(&mut self, _hidden: Option<(Cell, Cell)>) {}
 
     fn raycast(&self, ray: &Ray, max_distance: f64) -> Option<TerrainHit> {
         let dir = ray.dir.normalize_or_zero();
