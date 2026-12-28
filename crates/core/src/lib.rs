@@ -11,6 +11,7 @@
 
 pub mod camera;
 pub mod colors;
+pub mod flight;
 pub mod game;
 pub mod input;
 pub mod math;
