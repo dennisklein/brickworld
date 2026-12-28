@@ -1,0 +1,43 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "SAV-01",
+        "B-06"
+      ],
+      "what": "The game also saves immediately when the player frees the mouse, and after \"Open world\" and \"New world\".",
+      "why": "The player usually frees the mouse before a change of the tab or a close of the page. A change of the tab with the keyboard hides the page first: then the last 2 seconds wait until the player returns, and the browser asks if the page closes."
+    },
+    {
+      "ids": [
+        "G-28",
+        "B-06"
+      ],
+      "what": "A camera that moved, without a different change, is stored after 10 seconds or when the player frees the mouse.",
+      "why": "A flight through the world would otherwise write the full world each 2 seconds."
+    },
+    {
+      "ids": [
+        "B-06",
+        "SAV-04"
+      ],
+      "what": "\"New world\" and \"Open world\" show a question if the world has changes.",
+      "why": "One wrong click would delete the work of the player."
+    },
+    {
+      "ids": [
+        "B-06"
+      ],
+      "what": "When the first tab closes, the next tab loads the world again and can build. A tab that cannot build does not store its settings.",
+      "why": "Else the player must load the page again. Two tabs that store settings would overwrite each other."
+    },
+    {
+      "ids": [
+        "B-06",
+        "G-07"
+      ],
+      "what": "If the world is from a newer version of the game, the page only shows a new world and stores nothing.",
+      "why": "An old page from the cache would otherwise destroy the world."
+    }
+  ]
+}

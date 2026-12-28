@@ -1,0 +1,68 @@
+/* The notice and the question of the save module. */
+#save-notice,
+#save-question {
+  box-sizing: border-box;
+  max-width: min(34rem, 90vw);
+  padding: 0.8rem 1rem;
+  color: #f4f4f4;
+  background: #1b2a34;
+  border: 1px solid #5d6b75;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 40%);
+  font: 1rem/1.45 system-ui, sans-serif;
+  pointer-events: auto;
+}
+
+#save-notice {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 10;
+}
+
+#save-question {
+  padding: 1.25rem;
+}
+
+#save-question::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+#save-notice p {
+  margin: 0;
+}
+
+#save-question p {
+  margin: 0 0 1rem;
+}
+
+#save-notice button,
+#save-question button {
+  padding: 0.45rem 0.9rem;
+  color: inherit;
+  background: #34495a;
+  border: 1px solid #5d6b75;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+#save-question button {
+  margin-right: 0.6rem;
+}
+
+#save-notice button:hover,
+#save-question button:hover {
+  background: #44607a;
+}
+
+#save-notice button:focus-visible,
+#save-question button:focus-visible {
+  outline: 2px solid #fac80a;
+  outline-offset: 2px;
+}

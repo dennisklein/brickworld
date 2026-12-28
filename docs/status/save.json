@@ -1,3 +1,52 @@
 {
-  "items": {}
+  "items": {
+    "SAV-01": {
+      "status": "done",
+      "note": "Saved in the browser, loaded at the start. There is no save menu. B-06 has the details."
+    },
+    "SAV-02": {
+      "status": "done",
+      "note": "crates/save/src/format.rs: terrain, bricks, scenery, objects and the studio build in one file with a version number and a check value."
+    },
+    "SAV-03": {
+      "status": "done",
+      "note": "Changed by G-24 and G-28: settings, tool, color, brick and camera stay."
+    },
+    "SAV-04": {
+      "status": "done",
+      "note": "\"New world\" asks first if the world has changes. The button is in the panel (UI-01)."
+    },
+    "G-06": {
+      "status": "done",
+      "note": "A new world gets a random seed, and the save keeps it, also before the first change."
+    },
+    "G-07": {
+      "status": "done",
+      "note": "Two slots: each save keeps the save before it. A damaged save opens the copy. The game also saves when the player frees the mouse, and the browser asks before a page with unsaved work closes."
+    },
+    "G-09": {
+      "status": "partial",
+      "note": "The save keeps the studio build, its front and the place of the player. The studio module has the keys and the Discard button."
+    },
+    "G-24": {
+      "status": "done",
+      "note": "crates/save/src/preferences.rs. A new world does not change them."
+    },
+    "G-28": {
+      "status": "partial",
+      "note": "The save keeps the cameras of the world and the studio. The key H belongs to the camera module."
+    },
+    "B-06": {
+      "status": "done",
+      "note": "IndexedDB 2 seconds after a change, a request to keep the data, a lock so that only the first tab builds, download, open and new world. The buttons are in the panel (UI-01)."
+    },
+    "C-05": {
+      "status": "partial",
+      "note": "The preferences keep the sky setting."
+    },
+    "GEN-02": {
+      "status": "partial",
+      "note": "A brick that the pack does not have is not shown. It stays in the save until a pack has it."
+    }
+  }
 }
