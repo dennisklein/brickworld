@@ -1,0 +1,18 @@
+# Trunk makes the static page in dist/ from web/index.html.
+#   trunk serve --features fixtures    dev mode with fixture bricks (?fixtures&flat)
+#   trunk build --release              the page for GitHub Pages
+
+[build]
+target = "web/index.html"
+dist = "dist"
+# GEN-01: all addresses are relative, so the page works below /brickworld/.
+public_url = "./"
+
+[serve]
+port = 5173
+
+# The feature status page (dist/status.html).
+[[hooks]]
+stage = "post_build"
+command = "cargo"
+command_arguments = ["run", "--quiet", "--package", "xtask", "--", "status", "--html"]

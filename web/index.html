@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Fly through a block world and build on it with real LDraw bricks." />
+    <title>Brickgame</title>
+    <link data-trunk rel="css" href="style.css" />
+    <!-- wasm-opt needs the names of the WebAssembly features that Rust uses. -->
+    <link
+      data-trunk
+      rel="rust"
+      href="../crates/app/Cargo.toml"
+      data-bin="brickgame"
+      data-wasm-opt="z"
+      data-wasm-opt-params="--enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue"
+    />
+    <link data-trunk rel="copy-dir" href="pack" />
+  </head>
+  <body>
+    <!-- The ids are constants in crates/core/src/ui.rs. -->
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <pre id="fatal" role="alert" hidden></pre>
+    <noscript>Brickgame needs JavaScript and WebAssembly.</noscript>
+  </body>
+</html>
