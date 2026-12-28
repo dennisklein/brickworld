@@ -6,6 +6,7 @@
 //! | `generate.rs` | The ground from the seed: heights, layers, deep spots                |
 //! | `blocks.rs`   | The cells that the player changed, and the reader for all cells      |
 //! | `mesh.rs`     | The mesh of a chunk                                                  |
+//! | `scenery.rs`  | Trees and plants                                                     |
 
 // The service that uses these modules is still a stub.
 #![allow(dead_code)]
@@ -13,6 +14,7 @@
 mod blocks;
 mod generate;
 mod mesh;
+mod scenery;
 
 use brick_core::null::{NullTerrain, NullTool};
 use brick_core::state::ToolId;
