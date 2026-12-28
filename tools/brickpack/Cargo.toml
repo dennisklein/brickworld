@@ -1,0 +1,15 @@
+[package]
+name = "brickpack"
+description = "Brickgame: makes the brick pack in web/pack/ from LDraw and LDCad data."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+brick-core.workspace = true
+
+[lints]
+workspace = true

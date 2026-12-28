@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brickgame snap notes</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        max-width: 980px;
+        margin: auto;
+        padding: 24px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 14px 8px 0;
+        border-bottom: 1px solid #8885;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      svg {
+        max-width: 100%;
+        height: auto;
+      }
+      svg text {
+        font:
+          13px system-ui,
+          sans-serif;
+        fill: currentColor;
+      }
+      svg .box {
+        fill: #fac80a33;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      svg .core {
+        fill: #1e5aa833;
+      }
+      svg .feat {
+        fill: #58ab4133;
+      }
+      svg .line {
+        stroke: currentColor;
+        stroke-width: 1.5;
+        fill: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>What applies from "How brick editors snap"</h1>
+    <p>
+      The article is an input for the snap engine (<code>crates/snap</code>). This page says which
+      parts apply, where the contracts already contain them, and which parts do not apply.
+    </p>
+
+    <h2>Applies</h2>
+    <table>
+      <tr>
+        <th>Article</th>
+        <th>In this game</th>
+      </tr>
+      <tr>
+        <td>A part is a mesh, a set of joints and a collision shape</td>
+        <td>
+          <code>BrickGeometry</code>, <code>BrickDef.connectors</code> and
+          <code>BrickDef.collision</code> in <code>core/pack.ts</code>. A placed brick is only a
+          part id and a pose.
+        </td>
+      </tr>
+      <tr>
+        <td>Pool the joints of all parts in one spatial hash</td>
+        <td>
+          The engine keeps the index. It listens to <code>world.events</code> and asks
+          <code>Terrain.connectors</code> for terrain.
+        </td>
+      </tr>
+      <tr>
+        <td>Each joint pair gives one pose, and equal poses collect votes</td>
+        <td>
+          Applies. Poses are integers, so equal poses are exactly equal. SNP-09 prefers many studs.
+        </td>
+      </tr>
+      <tr>
+        <td>Stickiness</td>
+        <td><code>SnapRequest.previous</code>. SNP-09: the ghost does not jump between options.</td>
+      </tr>
+      <tr>
+        <td>Make the collision shape a little smaller</td>
+        <td>The pack has boxes of true size. The engine makes them smaller for its test.</td>
+      </tr>
+      <tr>
+        <td>The costly collision test comes last</td>
+        <td>Applies.</td>
+      </tr>
+      <tr>
+        <td>Save poses, not edges</td>
+        <td>
+          <code>WorldSnapshot</code> has only poses. The engine finds contacts again after
+          <code>loaded</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>Snap to the exact pose</td>
+        <td>
+          <code>Brick.pos</code> is an integer vector and <code>Brick.rot</code> is one of 24
+          rotations.
+        </td>
+      </tr>
+      <tr>
+        <td>The pose of the target is part of the joint frame, so no global grid</td>
+        <td>
+          The frame of a brick (<code>core/world.ts</code>). A brick that snaps to an object gets a
+          pose in the frame of that object (C-03). The jumper fixture proves that there is no fixed
+          stud grid.
+        </td>
+      </tr>
+      <tr>
+        <td>A pocket between four studs needs several parts</td>
+        <td>
+          The pocket is not stored. A <code>tube</code> connector connects when four free studs are
+          around it (SNP-05).
+        </td>
+      </tr>
+      <tr>
+        <td>A stud below a wall blocks</td>
+        <td>
+          Applies as a rule, without the lattice data: a stud that goes into a collision box and has
+          no socket there blocks the pose. This also gives G-14.
+        </td>
+      </tr>
+      <tr>
+        <td>On placing, search again for all contacts</td>
+        <td>Applies. <code>SnapResult.contacts</code> counts all pairs.</td>
+      </tr>
+    </table>
+
+    <h2>Does not apply</h2>
+    <table>
+      <tr>
+        <th>Article</th>
+        <th>Reason</th>
+      </tr>
+      <tr>
+        <td>Hinges, axles, ball joints and fixed joints</td>
+        <td>
+          Bricks turn only in steps of 90 degrees. The game has only the connector kinds
+          <code>stud</code>, <code>socket</code> and <code>tube</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>Try four spins and prefer the nearest one</td>
+        <td>
+          SNP-01: the game never turns a brick to make it fit. The engine uses only the direction
+          that the player set.
+        </td>
+      </tr>
+      <tr>
+        <td>The lattice files of LEGO Digital Designer</td>
+        <td>The connection data comes from the LDCad Shadow Library (G-01).</td>
+      </tr>
+      <tr>
+        <td>A graph of contacts with connected groups</td>
+        <td>
+          NON-03: there is no gravity and no structural check, and an object stays one unit also
+          when it is in separate groups (G-10). The engine needs only to know which connectors are
+          in use.
+        </td>
+      </tr>
+      <tr>
+        <td>A swivel that locks, and freedom on each contact</td>
+        <td>Nothing moves after it is placed.</td>
+      </tr>
+    </table>
+  </body>
+</html>

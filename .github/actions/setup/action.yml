@@ -1,0 +1,19 @@
+name: Set up Rust and trunk
+description: Installs the Rust toolchain of rust-toolchain.toml, a build cache and trunk.
+
+runs:
+  using: composite
+  steps:
+    # rustup reads the channel, the components and the WebAssembly target from the file.
+    - run: rustup toolchain install
+      shell: bash
+    - uses: Swatinem/rust-cache@v2
+    - name: Install trunk
+      shell: bash
+      env:
+        TRUNK_VERSION: v0.22.3
+      run: |
+        curl --fail --silent --show-error --location \
+          "https://github.com/trunk-rs/trunk/releases/download/${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+          | tar --extract --gzip --directory "${CARGO_HOME:-$HOME/.cargo}/bin"
+        trunk --version

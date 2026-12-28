@@ -1,0 +1,14 @@
+[package]
+name = "brick-fixtures"
+description = "Brickgame: fixture bricks and a flat terrain for tests and dev mode. They never ship."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+brick-core.workspace = true
+
+[lints]
+workspace = true

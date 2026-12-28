@@ -1,0 +1,17 @@
+[package]
+name = "brick-audio"
+description = "Brickgame: sound."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+brick-core.workspace = true
+
+[dev-dependencies]
+brick-fixtures.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,3 @@
+[alias]
+# `cargo xtask check` runs all checks of CI. `cargo xtask status` examines the status files.
+xtask = "run --quiet --package xtask --"

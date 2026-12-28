@@ -1,0 +1,34 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "G-08"
+      ],
+      "what": "P or R again goes back to the last build tool (Terrain or Brick), also after a change from Paint to Delete.",
+      "why": "\"The last tool\" can be Paint or Delete. Then the keys would move between these two and never give a build tool again."
+    },
+    {
+      "ids": [
+        "OBJ-04",
+        "OBJ-07"
+      ],
+      "what": "In the studio, the key R sets the remove switch of the studio panel to on or off. T and P do nothing there.",
+      "why": "The studio has no terrain and no paint. One state for the key and for the switch prevents a difference between them."
+    },
+    {
+      "ids": [
+        "B-07"
+      ],
+      "what": "The game draws with WebGL 2 only, from Rust through the glow crate. It has no WebGPU path and no three.js.",
+      "why": "Dennis decided for GEN-01 that the game is Rust compiled to WebAssembly with WebGL."
+    },
+    {
+      "ids": [
+        "B-07",
+        "WLD-02"
+      ],
+      "what": "Terrain is not made on a second thread. Terrain::update does a small part of the work in each frame.",
+      "why": "WebAssembly threads need response headers that GitHub Pages does not send. The Terrain thread can use a Web Worker with a second WebAssembly instance if a frame becomes too long."
+    }
+  ]
+}

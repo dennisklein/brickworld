@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brickgame licenses</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        max-width: 980px;
+        margin: auto;
+        padding: 24px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 14px 8px 0;
+        border-bottom: 1px solid #8885;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      svg {
+        max-width: 100%;
+        height: auto;
+      }
+      svg text {
+        font:
+          13px system-ui,
+          sans-serif;
+        fill: currentColor;
+      }
+      svg .box {
+        fill: #fac80a33;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      svg .core {
+        fill: #1e5aa833;
+      }
+      svg .feat {
+        fill: #58ab4133;
+      }
+      svg .line {
+        stroke: currentColor;
+        stroke-width: 1.5;
+        fill: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Licenses of the brick data (B-02)</h1>
+    <p>
+      The MIT license in <code>LICENSE</code> covers only the code of this repository. The brick
+      pack contains data from two libraries, and each one keeps its own license.
+    </p>
+    <table>
+      <tr>
+        <th>Data</th>
+        <th>Source</th>
+        <th>License</th>
+        <th>File in the pack</th>
+      </tr>
+      <tr>
+        <td>Shapes, names, images</td>
+        <td>LDraw parts library, ldraw.org</td>
+        <td>CC BY 2.0 for older parts, CC BY 4.0 for newer parts</td>
+        <td><code>pack.json</code>, <code>geometry.bin</code>, <code>thumbs.webp</code></td>
+      </tr>
+      <tr>
+        <td>Connectors</td>
+        <td>LDCad Shadow Library, github.com/RolandMelkert/LDCadShadowLibrary</td>
+        <td>CC BY-SA 4.0</td>
+        <td><code>connections.json</code></td>
+      </tr>
+    </table>
+
+    <h2>Rules for the brick pack</h2>
+    <ol>
+      <li>
+        The connectors are in their own file, <code>connections.json</code>. Its
+        <code>license</code> field is <code>CC-BY-SA-4.0</code>, and the text of that license is
+        adjacent to it in <code>web/pack/</code>.
+      </li>
+      <li>
+        The pack lists its sources in <code>credits</code>: title, authors, license, address, and
+        what the build step changed. The credits page of the game shows this list (G-25).
+      </li>
+      <li>
+        The LDraw and LDCad libraries do not go into the repository. The build step downloads them
+        into <code>data/</code>, which git ignores.
+      </li>
+      <li>
+        The MIT license text of the repository must not say that it covers
+        <code>web/pack/</code>. Put a short README into that folder that names the two licenses.
+      </li>
+      <li>Examine the license texts again before the first public release.</li>
+    </ol>
+
+    <h2>Facts from the first test of the build step</h2>
+    <ul>
+      <li>
+        Many parts have no SNAP lines in their own shadow file. Part 3001 gets them from
+        <code>parts/s/3001s01.dat</code>, <code>p/stud.dat</code> and <code>p/stud4.dat</code>. The
+        build step must collect SNAP lines through all subfiles, as LDCad does.
+      </li>
+      <li>
+        This worked for 18 sample bricks. The sample had no wings, no jet-engine plates and no
+        crystal. Test these families first.
+      </li>
+      <li>
+        The test used the GitHub repositories <code>gkjohnson/ldraw-parts-library</code> (folder
+        <code>complete/ldraw</code>, an older copy of the library) and
+        <code>RolandMelkert/LDCadShadowLibrary</code>, through raw.githubusercontent.com.
+      </li>
+      <li>
+        The build step stops with a clear message if a brick has no connection data (G-01).
+        <code>BrickPack::validate</code> in <code>crates/core/src/pack.rs</code> examines this.
+      </li>
+    </ul>
+  </body>
+</html>
