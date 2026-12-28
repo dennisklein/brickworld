@@ -45,7 +45,7 @@ const PLANTS: [(&str, u32, &[u8]); 6] = [
 /// A brick that the generator can use as scenery.
 pub struct Plant {
     part: PartIndex,
-    /// The lowest holes that take a stud, in brick space.
+    /// The lowest holes that must be on studs, in brick space.
     sockets: Vec<IVec3>,
     collision: Vec<Aabb>,
 }
@@ -59,7 +59,16 @@ pub fn plants(pack: &BrickPack) -> Vec<Option<Plant>> {
         let below = def.connectors.iter();
         let below = below.filter(|c| c.kind == ConnectorKind::Socket && c.dir == Axis::NY);
         let lowest = below.clone().map(|c| c.pos.y).min()?;
-        let sockets = below.map(|c| c.pos).filter(|pos| pos.y == lowest).collect();
+        let all: Vec<IVec3> = below.map(|c| c.pos).filter(|pos| pos.y == lowest).collect();
+        // The hole of an underside tube is between the studs. Only a 1 x 1 brick, which
+        // has no other hole, goes on a stud with it (SNP-05).
+        let tubes = def.connectors.iter().filter(|c| c.kind == ConnectorKind::Tube);
+        let tubes: Vec<IVec3> = tubes.map(|c| c.pos).collect();
+        let mut sockets = all.clone();
+        sockets.retain(|hole| !tubes.contains(hole));
+        if sockets.is_empty() {
+            sockets = all;
+        }
         Some(Plant { part, sockets, collision: def.collision.clone() })
     };
     PLANTS.iter().map(find).collect()
@@ -111,12 +120,12 @@ pub fn scenery(
 ) -> Vec<SceneryBrick> {
     let mut found: Vec<SceneryBrick> = Vec::new();
     let mut random = Random(generator.hash(20, chunk.x, 0, chunk.z));
-    // On average 1 group, with 3 or 4 bricks: one brick for each 20 x 20 studs.
+    // On average 1 group, with 3 bricks: one brick for each 20 x 20 studs.
     let groups = [0, 1, 1, 1, 2][random.below(5) as usize];
     for group in 0..groups {
         let mut random = Random(generator.hash(21, chunk.x, group, chunk.z));
         let center = IVec3::new(random.between(4, 27), 0, random.between(4, 27));
-        for item in 0..random.between(2, 5) {
+        for item in 0..random.between(2, 4) {
             let number = group * GROUP_KEYS + item;
             let mut random = Random(generator.hash(22, chunk.x, number, chunk.z));
             let (index, color) = pick(&mut random);
@@ -217,15 +226,14 @@ pub mod tests {
     use std::collections::HashSet;
 
     /// The fixture bricks with three trees (2 x 2 studs at the base, 4 x 4 above) and
-    /// three flowers (1 x 1).
+    /// three flowers (1 x 1). All have an underside tube, as the LDraw parts have.
     pub fn pack_with_plants() -> BrickPack {
         let mut bricks = fixture_pack().bricks().to_vec();
         let base = bricks[0].clone();
-        let socket = |x, z, y| Connector {
-            kind: ConnectorKind::Socket,
-            pos: IVec3::new(x, y, z),
-            dir: Axis::NY,
-        };
+        let below = |kind, x, y, z| Connector { kind, pos: IVec3::new(x, y, z), dir: Axis::NY };
+        // The hole of the center tube is between the four studs below a tree, and on the
+        // stud below a flower.
+        let tube = |y| [below(ConnectorKind::Socket, 0, y, 0), below(ConnectorKind::Tube, 0, y, 0)];
         let square = |half: i32, low: i32, high: i32| {
             Aabb::from_ints(IVec3::new(-half, low, -half), IVec3::new(half, high, half))
         };
@@ -240,8 +248,10 @@ pub mod tests {
                     square(2 * STUD, bottom + BRICK, 0),
                 ],
                 connectors: [(-n, -n), (n, -n), (-n, n), (n, n)]
-                    .map(|(x, z)| socket(x, z, bottom))
-                    .into(),
+                    .map(|(x, z)| below(ConnectorKind::Socket, x, bottom, z))
+                    .into_iter()
+                    .chain(tube(bottom))
+                    .collect(),
                 ..base.clone()
             });
         }
@@ -250,7 +260,7 @@ pub mod tests {
                 id: id.into(),
                 family: BrickFamily::Decorative,
                 collision: vec![square(n, -PLATE, 0)],
-                connectors: vec![socket(0, 0, -PLATE)],
+                connectors: tube(-PLATE).into(),
                 ..base.clone()
             });
         }
@@ -295,12 +305,21 @@ pub mod tests {
     }
 
     #[test]
-    fn wld_04_stands_with_all_its_holes_on_studs_of_the_ground() {
+    fn wld_04_stands_with_its_holes_on_studs_of_the_ground() {
         let generator = Generator::new(7);
         let pack = pack_with_plants();
-        for brick in all(7, 24) {
-            for connector in &pack.brick(brick.part).connectors {
-                let stud = brick_point_to_frame(brick.pos, brick.rot, connector.pos);
+        let bricks = all(7, 24);
+        for (id, ..) in PLANTS {
+            let part = pack.find(id).unwrap();
+            assert!(bricks.iter().any(|brick| brick.part == part), "{id} is in the world");
+        }
+        for brick in bricks {
+            let holes: Vec<IVec3> =
+                pack.brick(brick.part).connectors.iter().map(|c| c.pos).collect();
+            // A tree has four holes on studs. The hole of its tube is between them.
+            let holes = if holes.len() > 2 { &holes[..4] } else { &holes[..1] };
+            for hole in holes {
+                let stud = brick_point_to_frame(brick.pos, brick.rot, *hole);
                 let cell = stud.div_euclid(CELL_SIZE) - IVec3::Y;
                 assert_eq!(cell_stud(cell), stud);
                 assert_eq!(generator.height(cell.x, cell.z) - 1, cell.y);
