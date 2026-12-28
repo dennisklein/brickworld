@@ -1,0 +1,49 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "WLD-08",
+        "G-17"
+      ],
+      "what": "The bottom of the world is flat, without tubes and sockets.",
+      "why": "Bricks cannot go below the world, so nothing can hang there. The full bottom would need more than 200,000 tubes that are almost never visible."
+    },
+    {
+      "ids": [
+        "C-09",
+        "TER-05"
+      ],
+      "what": "The terrain hides the blocks of a delete drag in its own meshes (Terrain::hide_box). The renderer does not get a list of hidden cells.",
+      "why": "A hole needs walls and a floor. Only the terrain knows the blocks around the hole."
+    },
+    {
+      "ids": [
+        "G-11"
+      ],
+      "what": "The number in the label is the number of cells in the box, also if some of them do not change.",
+      "why": "The example of the solution, 20 x 14 x 3 = 840 blocks, is the size of the box."
+    },
+    {
+      "ids": [
+        "TER-02",
+        "TER-04"
+      ],
+      "what": "A click becomes a drag only after the view turns by 0.3 degrees or the camera moves by half a stud.",
+      "why": "Far away, a block is smaller than the usual movement of the hand during a click."
+    },
+    {
+      "ids": [
+        "WLD-04"
+      ],
+      "what": "The scenery is only on the generated ground, and each brick is fully inside its chunk.",
+      "why": "The scenery of a chunk then depends only on the seed, so each brick is the same after each load."
+    },
+    {
+      "ids": [
+        "UI-05"
+      ],
+      "what": "TerrainChunkMesh::shades is always 0. The renderer makes the brightness change from the position of a block.",
+      "why": "Faces of equal blocks can then be one large rectangle. A chunk needs a fifth of the vertices."
+    }
+  ]
+}

@@ -1,3 +1,116 @@
 {
-  "items": {}
+  "items": {
+    "WLD-01": {
+      "status": "done",
+      "note": "One block fills a cell of 20 x 8 x 20 LDU. Three blocks have the height of a brick."
+    },
+    "WLD-02": {
+      "status": "done",
+      "note": "The ground comes from the seed: plains, hills and mountains. Chunks load in a circle around the camera, the nearest first, with a time limit for each frame."
+    },
+    "WLD-03": {
+      "status": "done",
+      "note": "384 plates. The ground is at 96 plates at the start and approximately at this level in the plains. Mountains are higher."
+    },
+    "WLD-04": {
+      "status": "done",
+      "note": "Trees, bushes, plants, flowers and crystals of the brick pack stand on studs of the ground. A pack without these bricks gives no scenery."
+    },
+    "WLD-05": {
+      "status": "done",
+      "note": "Each scenery brick has a fixed key. Deleted and painted scenery stays changed after a chunk loads again and after a load of the world."
+    },
+    "WLD-06": {
+      "status": "done",
+      "note": "The mesh of a chunk has one stud position for each open block. The renderer draws the studs."
+    },
+    "WLD-07": {
+      "status": "done",
+      "note": "One bit of the block. A tile has no stud and no connector, and its top has its own mark for the glossy look."
+    },
+    "WLD-08": {
+      "status": "done",
+      "note": "Undersides have a rim, a ceiling 4 LDU up and tubes between four blocks. They have sockets."
+    },
+    "TER-01": {
+      "status": "done",
+      "note": "The tool uses the tile mode of the game state."
+    },
+    "TER-02": {
+      "status": "done",
+      "note": "The block goes to the face of a block or of a brick."
+    },
+    "TER-03": {
+      "status": "done",
+      "note": "140 studs, or the edge of the visible world (G-13), and 144 plates up or down."
+    },
+    "TER-04": {
+      "status": "done",
+      "note": "Fills only cells without a block and without a brick."
+    },
+    "TER-05": {
+      "status": "done",
+      "note": "Terrain::hide_box shows the hole during the drag. The blocks go away when the button goes up."
+    },
+    "TER-06": {
+      "status": "done",
+      "note": "See C-10."
+    },
+    "TER-07": {
+      "status": "done",
+      "note": "See C-10."
+    },
+    "TER-08": {
+      "status": "done",
+      "note": "Shift freezes the base, and the view pitch sets the height. After Shift goes up, the base changes again from the box that the player sees."
+    },
+    "TER-09": {
+      "status": "done",
+      "note": "The overlay has the new blocks as translucent blocks. C-09 changes the look of a deletion."
+    },
+    "TER-10": {
+      "status": "done",
+      "note": "80,000 blocks. The new meshes come in some frames, the nearest first."
+    },
+    "C-09": {
+      "status": "done",
+      "note": "The blocks disappear, with the correct walls and floor of the hole, and a thin red box shows the area."
+    },
+    "C-10": {
+      "status": "done",
+      "note": "The other button, Esc, a picker, a different tool and a loss of the mouse cancel a drag."
+    },
+    "G-02": {
+      "status": "done",
+      "note": "Fills and single blocks go around world bricks, also in the preview. Objects do not stop terrain."
+    },
+    "G-03": {
+      "status": "done",
+      "note": "The next free cell on this side, at most 4 cells away. A thin outline shows it."
+    },
+    "G-11": {
+      "status": "done",
+      "note": "The label shows width x depth x height and the number of cells of the box. It is yellow at each limit."
+    },
+    "G-12": {
+      "status": "done",
+      "note": "The rectangle is on the surface of the start. With Shift, up is out of a wall and down is into it."
+    },
+    "G-16": {
+      "status": "partial",
+      "note": "The terrain loads each chunk that a circle with the render distance touches. The renderer makes the fade."
+    },
+    "G-19": {
+      "status": "done",
+      "note": "Grass green 2 plates, Brown 8, Gray 30, then Dark Gray. Spots of Trans Neon Orange start 48 plates below the surface."
+    },
+    "G-20": {
+      "status": "done",
+      "note": "Approximately one brick for each 20 x 20 studs, in groups. None nearer than 40 studs to the start."
+    },
+    "G-22": {
+      "status": "partial",
+      "note": "Terrain work in a browser at render distance 8: at most 6 ms in one frame of fast flight, and 15 ms in the one frame of a large fill. The full target needs the real renderer."
+    }
+  }
 }
