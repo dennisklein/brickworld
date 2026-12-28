@@ -1,3 +1,20 @@
 {
-  "items": {}
+  "items": {
+    "G-25": {
+      "status": "done",
+      "note": "crates/audio makes the sounds in code, so they need no license. They follow the events of the world and the terrain, so a tool does not call the sound. crates/start has the credits page, with a button in the panel and on the start screen."
+    },
+    "B-02": {
+      "status": "done",
+      "note": "The credits page shows the authors, the license links and the changes of each source of the brick pack."
+    },
+    "B-09": {
+      "status": "done",
+      "note": "The start screen shows first, and the world loads behind it. The click captures the mouse and starts the sound. The service worker keeps each release for a start without a network. The browser can install the page as an app. It was tested in Chrome."
+    },
+    "B-11": {
+      "status": "partial",
+      "note": "Phones and tablets get the note instead of the button \"Click to play\". Tests in Firefox and Safari are open."
+    }
+  }
 }

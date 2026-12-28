@@ -26,6 +26,7 @@ The tools are `rustup` (it reads `rust-toolchain.toml`) and `trunk` 0.22.
 | `cargo test --package e2e`             | Browser tests in `e2e/`. They need `dist/` and Chrome.             |
 | `cargo run --release --package brickpack` | Makes the brick pack in `web/pack/` again, after a change of the brick list in `tools/brickpack/src/catalog.rs`. Add `-- --preview` for test images in `data/preview/`. |
 | `cargo xtask status`                   | Examines and counts the feature status files.                      |
+| `cargo xtask offline`                  | Writes `dist/sw.js` for offline use. `trunk build` runs it.        |
 
 ## Crates and owners
 
@@ -69,7 +70,8 @@ The crate of `crates/<name>` is `brick-<name>`. The crate of `crates/app` is `br
 6. Keep logic free of browser calls, so that `cargo test` can run it on the developer PC.
    Put calls of `web-sys`, `js-sys` and `glow` into a thin part of the crate. Code that
    needs WebGL goes behind `#[cfg(target_arch = "wasm32")]` (see `crates/render`).
-7. The repository has no JavaScript file. Make the HTML of the UI from Rust with `web-sys`.
+7. The repository has no JavaScript file, except the service worker in `crates/start`
+   (`sw.js`). Make the HTML of the UI from Rust with `web-sys`.
    A module that needs CSS keeps the file in its crate and adds it as a `<style>` element
    at its start (`include_str!`). The element ids of the page are in `core/src/ui.rs`.
 8. Lengths are in LDU. Use the constants of `core/src/units.rs`, not the numbers 20, 8 or 24.
