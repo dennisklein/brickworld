@@ -1,0 +1,20 @@
+{
+  "items": {
+    "GEN-01": {
+      "status": "partial",
+      "note": "The page starts and joins all modules. The modules are stubs."
+    },
+    "COL-01": {
+      "status": "done",
+      "note": "src/core/colors.ts has the 11 colors with their LDraw codes."
+    },
+    "G-08": {
+      "status": "done",
+      "note": "src/core/state.ts has the rules, with tests. The tools use them."
+    },
+    "B-11": {
+      "status": "partial",
+      "note": "The build is a static page with a workflow for GitHub Pages. The note for phones is open."
+    }
+  }
+}

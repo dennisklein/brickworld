@@ -1,0 +1,14 @@
+{
+  "deviations": [
+    {
+      "ids": ["G-08"],
+      "what": "P or R again goes back to the last build tool (Terrain or Brick), also after a change from Paint to Delete.",
+      "why": "\"The last tool\" can be Paint or Delete. Then the keys would move between these two and never give a build tool again."
+    },
+    {
+      "ids": ["OBJ-04", "OBJ-07"],
+      "what": "In the studio, the key R sets the remove switch of the studio panel to on or off. T and P do nothing there.",
+      "why": "The studio has no terrain and no paint. One state for the key and for the switch prevents a difference between them."
+    }
+  ]
+}
