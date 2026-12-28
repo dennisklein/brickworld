@@ -1,3 +1,52 @@
 {
-  "items": {}
+  "items": {
+    "GEN-02": {
+      "status": "partial",
+      "note": "The page builds with the real brick pack in web/pack/. A pack file that is missing or wrong stops the game with a message. There is no substitute for a brick."
+    },
+    "CAT-01": {
+      "status": "done",
+      "note": "tools/brickpack makes the pack from LDraw parts, primitives and LDCad connection data. crates/pack loads it."
+    },
+    "CAT-02": {
+      "status": "done",
+      "note": "The full shape is the LDraw shape with studs, tubes, slopes and prints. The build stops if a stud of the shape has no connection data."
+    },
+    "CAT-03": {
+      "status": "done",
+      "note": "80 real bricks from the 12 families. tools/brickpack/src/catalog.rs has the list."
+    },
+    "CAT-04": {
+      "status": "done",
+      "note": "BrickDef::id and BrickDef::name have the LDraw number and the LDraw name. The UI module shows them."
+    },
+    "CAT-05": {
+      "status": "partial",
+      "note": "thumbs.webp has an image of each brick. BrickPack::thumbnails_url and BrickDef::thumbnail give its place. The UI module makes the picker."
+    },
+    "COL-07": {
+      "status": "partial",
+      "note": "Only the prints in the pack have a fixed color. The body color is open. The render module shows it."
+    },
+    "VIS-07": {
+      "status": "partial",
+      "note": "Each brick has a simple shape without studs and without the hollow underside. The render module selects it."
+    },
+    "G-01": {
+      "status": "done",
+      "note": "The build joins the data of all subfiles. It stops with a message if a brick has no socket or if a stud has no data."
+    },
+    "G-18": {
+      "status": "partial",
+      "note": "The pack has the 80 bricks in the order of the families, from small to large. The UI module makes the row of the last 8 bricks."
+    },
+    "B-01": {
+      "status": "done",
+      "note": "The pack has approximately 1.6 MB. All 11 colors use the same shapes."
+    },
+    "B-02": {
+      "status": "done",
+      "note": "connections.json is a separate file with its license text. The build refuses an LDraw file without a CC BY license. BrickPack::credits has the texts for the credits page."
+    }
+  }
 }

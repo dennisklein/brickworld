@@ -74,7 +74,10 @@
       <tr>
         <td>Shapes, names, images</td>
         <td>LDraw parts library, ldraw.org</td>
-        <td>CC BY 2.0 for older parts, CC BY 4.0 for newer parts</td>
+        <td>
+          CC BY 2.0. In newer revisions of the library, some parts have CC BY 4.0. The build step
+          writes the licenses of the files that it used into <code>credits</code>.
+        </td>
         <td><code>pack.json</code>, <code>geometry.bin</code>, <code>thumbs.webp</code></td>
       </tr>
       <tr>
@@ -107,25 +110,27 @@
       <li>Examine the license texts again before the first public release.</li>
     </ol>
 
-    <h2>Facts from the first test of the build step</h2>
+    <h2>The build step</h2>
+    <p>
+      <code>cargo run --release --package brickpack</code> makes the pack. It downloads fixed
+      revisions of two GitHub repositories, so each run gives the same files:
+      <code>gkjohnson/ldraw-parts-library</code> (folder <code>complete/ldraw</code>, the LDraw
+      library of 2022-06) and <code>RolandMelkert/LDCadShadowLibrary</code>.
+    </p>
     <ul>
       <li>
         Many parts have no SNAP lines in their own shadow file. Part 3001 gets them from
-        <code>parts/s/3001s01.dat</code>, <code>p/stud.dat</code> and <code>p/stud4.dat</code>. The
-        build step must collect SNAP lines through all subfiles, as LDCad does.
+        <code>parts/s/3001s01.dat</code> and <code>p/stud.dat</code>. The build step collects the
+        SNAP lines through all subfiles, as LDCad does.
       </li>
       <li>
-        This worked for 18 sample bricks. The sample had no wings, no jet-engine plates and no
-        crystal. Test these families first.
+        A shadow file has the name of an LDraw file. LDraw sometimes moves the shape of a part into
+        a different file, so the two revisions must be from the same time. If you change one
+        revision in <code>tools/brickpack/src/source.rs</code>, change the other one too.
       </li>
       <li>
-        The test used the GitHub repositories <code>gkjohnson/ldraw-parts-library</code> (folder
-        <code>complete/ldraw</code>, an older copy of the library) and
-        <code>RolandMelkert/LDCadShadowLibrary</code>, through raw.githubusercontent.com.
-      </li>
-      <li>
-        The build step stops with a clear message if a brick has no connection data (G-01).
-        <code>BrickPack::validate</code> in <code>crates/core/src/pack.rs</code> examines this.
+        The build step stops with a message if a file has no CC BY license, if a brick has no
+        socket, or if a stud of the shape has no connection data (G-01).
       </li>
     </ul>
   </body>
