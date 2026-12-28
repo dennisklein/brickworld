@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brickgame architecture</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        max-width: 980px;
+        margin: auto;
+        padding: 24px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 14px 8px 0;
+        border-bottom: 1px solid #8885;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      svg {
+        max-width: 100%;
+        height: auto;
+      }
+      svg text {
+        font:
+          13px system-ui,
+          sans-serif;
+        fill: currentColor;
+      }
+      svg .box {
+        fill: #fac80a33;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      svg .core {
+        fill: #1e5aa833;
+      }
+      svg .feat {
+        fill: #58ab4133;
+      }
+      svg .name {
+        font-weight: 700;
+      }
+      svg .line {
+        stroke: currentColor;
+        stroke-width: 1.5;
+        fill: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Brickgame architecture</h1>
+    <p>
+      The game is a static web page. Each part of it is a module in <code>src/</code>. Modules do
+      not import each other. They use the contracts in <code>src/core</code>, and
+      <code>src/app/main.ts</code> joins them. Thus many threads can work at the same time and do
+      not edit the same files.
+    </p>
+    <svg
+      viewBox="0 0 940 440"
+      role="img"
+      aria-label="The modules of the game. src/app/main.ts makes the service modules from left to right and then the feature modules. All modules use src/core."
+    >
+      <rect class="box feat" x="20" y="10" width="900" height="56" rx="8" />
+      <text class="name" x="470.0" y="33" text-anchor="middle">src/app/main.ts</text>
+      <text x="470.0" y="52" text-anchor="middle">makes all parts, then runs the frame loop</text>
+      <path class="line" d="M470 66V104M464 97L470 105L476 97" />
+      <text x="484" y="91.0">1. makes the services, from left to right</text>
+      <rect class="box" x="20.0" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="72.5" y="129" text-anchor="middle">pack</text>
+      <text x="72.5" y="148" text-anchor="middle">80 bricks</text>
+      <rect class="box" x="133.5" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="186.0" y="129" text-anchor="middle">terrain</text>
+      <text x="186.0" y="148" text-anchor="middle">blocks</text>
+      <rect class="box" x="247.0" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="299.5" y="129" text-anchor="middle">snap</text>
+      <text x="299.5" y="148" text-anchor="middle">connections</text>
+      <rect class="box" x="360.5" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="413.0" y="129" text-anchor="middle">input</text>
+      <text x="413.0" y="148" text-anchor="middle">actions</text>
+      <rect class="box" x="474.0" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="526.5" y="129" text-anchor="middle">camera</text>
+      <text x="526.5" y="148" text-anchor="middle">fly cameras</text>
+      <rect class="box" x="587.5" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="640.0" y="129" text-anchor="middle">render</text>
+      <text x="640.0" y="148" text-anchor="middle">draws</text>
+      <rect class="box" x="701.0" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="753.5" y="129" text-anchor="middle">save</text>
+      <text x="753.5" y="148" text-anchor="middle">world file</text>
+      <rect class="box" x="814.5" y="106" width="105" height="56" rx="8" />
+      <text class="name" x="867.0" y="129" text-anchor="middle">ui</text>
+      <text x="867.0" y="148" text-anchor="middle">panels</text>
+      <path class="line" d="M470 162V200M464 193L470 201L476 193" />
+      <text x="484" y="187.0">2. makes the features and gives them all services</text>
+      <rect class="box feat" x="20" y="202" width="140" height="56" rx="8" />
+      <text class="name" x="90.0" y="225" text-anchor="middle">terrain tool</text>
+      <text x="90.0" y="244" text-anchor="middle">in src/terrain</text>
+      <rect class="box feat" x="172" y="202" width="140" height="56" rx="8" />
+      <text class="name" x="242.0" y="225" text-anchor="middle">bricktools</text>
+      <text x="242.0" y="244" text-anchor="middle">brick, paint, delete</text>
+      <rect class="box feat" x="324" y="202" width="140" height="56" rx="8" />
+      <text class="name" x="394.0" y="225" text-anchor="middle">studio</text>
+      <text x="394.0" y="244" text-anchor="middle">build objects</text>
+      <rect class="box feat" x="476" y="202" width="140" height="56" rx="8" />
+      <text class="name" x="546.0" y="225" text-anchor="middle">remote</text>
+      <text x="546.0" y="244" text-anchor="middle">fly objects</text>
+      <rect class="box feat" x="628" y="202" width="140" height="56" rx="8" />
+      <text class="name" x="698.0" y="225" text-anchor="middle">audio</text>
+      <text x="698.0" y="244" text-anchor="middle">sounds</text>
+      <rect class="box feat" x="780" y="202" width="140" height="56" rx="8" />
+      <text class="name" x="850.0" y="225" text-anchor="middle">start</text>
+      <text x="850.0" y="244" text-anchor="middle">start screen</text>
+      <path class="line" d="M470 258V296M464 289L470 297L476 289" />
+      <text x="484" y="283.0">all modules import only from here</text>
+      <rect class="box core" x="20" y="298" width="900" height="56" rx="8" />
+      <text class="name" x="470.0" y="321" text-anchor="middle">src/core</text>
+      <text x="470.0" y="340" text-anchor="middle">contracts and shared rules</text>
+      <text x="110" y="384" text-anchor="middle">units, Rot, colors</text>
+      <text x="290" y="384" text-anchor="middle">brick pack, World</text>
+      <text x="470" y="384" text-anchor="middle">terrain, snap</text>
+      <text x="650" y="384" text-anchor="middle">input, state, tools</text>
+      <text x="830" y="384" text-anchor="middle">camera, render, ui, save</text>
+    </svg>
+    <p>
+      Yellow: modules that give a service. Green: feature modules, which only add behavior. They get
+      the full game and start after all services. The start screen opens first, so the player sees
+      it during the load. It gets the game when the game runs. Blue: the contracts.
+    </p>
+
+    <h2>Who owns which data</h2>
+    <table>
+      <tr>
+        <th>Data</th>
+        <th>Owner</th>
+        <th>How other modules change it</th>
+      </tr>
+      <tr>
+        <td>Bricks, objects, the studio build, changed scenery</td>
+        <td><code>World</code> in <code>core/world.ts</code></td>
+        <td>Methods of <code>World</code>. Listen to <code>world.events</code>.</td>
+      </tr>
+      <tr>
+        <td>Terrain blocks and the seed</td>
+        <td><code>Terrain</code> (src/terrain)</td>
+        <td><code>setBlocks</code>. Listen to <code>terrain.events</code>.</td>
+      </tr>
+      <tr>
+        <td>Tool, modes, held brick, color, settings</td>
+        <td><code>Store&lt;GameState&gt;</code> in <code>core/state.ts</code></td>
+        <td>The functions of <code>state.ts</code> with <code>store.update</code>.</td>
+      </tr>
+      <tr>
+        <td>Camera poses</td>
+        <td><code>CameraRig</code> (src/camera)</td>
+        <td><code>setPose</code>, <code>setStoredPose</code>.</td>
+      </tr>
+      <tr>
+        <td>Brick shapes and connectors</td>
+        <td><code>BrickPack</code> (src/pack)</td>
+        <td>Read only.</td>
+      </tr>
+    </table>
+
+    <h2>Space and units</h2>
+    <table>
+      <tr>
+        <th>Subject</th>
+        <th>Rule</th>
+      </tr>
+      <tr>
+        <td>Unit</td>
+        <td>LDU. 1 stud = 20 LDU. 1 plate = 8 LDU. 1 brick = 24 LDU.</td>
+      </tr>
+      <tr>
+        <td>Axes</td>
+        <td>Right-handed, +Y up. An LDraw point (x, y, z) becomes (x, -y, -z).</td>
+      </tr>
+      <tr>
+        <td>Brick pose</td>
+        <td>
+          An integer position and one of 24 right-angle rotations (<code>Rot</code>), in a frame.
+        </td>
+      </tr>
+      <tr>
+        <td>Frame</td>
+        <td>The world, the studio, or one object. Only the pose of an object has fractions.</td>
+      </tr>
+      <tr>
+        <td>Terrain cell</td>
+        <td>20 x 8 x 20 LDU. The world is 384 cells high. A chunk is 32 x 32 cells wide.</td>
+      </tr>
+    </table>
+
+    <h2>One frame</h2>
+    <ol>
+      <li>
+        The input module sends actions. The <code>ToolHost</code> handles tool and picker keys and
+        sends the other actions to the active tool.
+      </li>
+      <li>Feature modules update: tools, studio, remote control, sound.</li>
+      <li>The camera rig moves the fly camera.</li>
+      <li>The terrain loads and unloads chunks around the camera.</li>
+      <li>The UI updates its live data.</li>
+      <li>The renderer draws the frame.</li>
+    </ol>
+
+    <h2>One click with the Brick tool</h2>
+    <ol>
+      <li>
+        Each frame, the tool gives the aim ray, the held brick and its direction to
+        <code>SnapEngine.solve</code>.
+      </li>
+      <li>
+        The engine returns a pose and a status. The tool shows them with
+        <code>RenderHost.setGhost</code> and its <code>status()</code>.
+      </li>
+      <li>
+        On a click with the status <code>ok</code>, the tool calls <code>World.addBrick</code>.
+      </li>
+      <li>
+        The world sends <code>brickAdded</code> and <code>changed</code>. The renderer draws the
+        brick, the snap engine adds its connectors, the sound module plays the click, and the save
+        module stores the world 2 seconds later.
+      </li>
+    </ol>
+
+    <h2>Fixtures</h2>
+    <p>
+      <code>fixtures/</code> has simple bricks and a flat terrain for tests and for dev mode (<code
+        >npm run dev</code
+      >, then add <code>?fixtures</code> to the address). They are not LDraw models. A production
+      build does not contain them, and a test examines that.
+    </p>
+  </body>
+</html>
