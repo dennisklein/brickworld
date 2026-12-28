@@ -12,6 +12,21 @@
 
 use brick_core::render::RenderHost;
 
+// The WebGL renderer that replaces the stub uses these files.
+#[allow(dead_code)]
+mod bricks;
+#[allow(dead_code)]
+mod chunk;
+#[allow(dead_code)]
+mod overlay;
+#[allow(dead_code)]
+mod quality;
+#[allow(dead_code)]
+mod shapes;
+#[allow(dead_code)]
+mod sky;
+#[allow(dead_code)]
+mod view;
 // Only the WebGL code and the tests use the mesh functions.
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod mesh;
