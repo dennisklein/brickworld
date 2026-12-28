@@ -7,25 +7,24 @@
 //! | `blocks.rs`   | The cells that the player changed, and the reader for all cells      |
 //! | `mesh.rs`     | The mesh of a chunk                                                  |
 //! | `scenery.rs`  | Trees and plants                                                     |
-
-// The service that uses these modules is still a stub.
-#![allow(dead_code)]
+//! | `world.rs`    | The `Terrain` service: loads and changes chunks in small parts       |
+//! | `clock.rs`    | The time, for the limit of the work in one frame                     |
 
 mod blocks;
+mod clock;
 mod generate;
 mod mesh;
 mod scenery;
+mod world;
 
-use brick_core::null::{NullTerrain, NullTool};
+use brick_core::null::NullTool;
 use brick_core::state::ToolId;
 use brick_core::terrain::Terrain;
 use brick_core::tools::Tool;
 
 /// Makes the terrain of the world with this seed (G-06).
-///
-/// STUB: a world without blocks.
 pub fn create_terrain(seed: u32) -> Box<dyn Terrain> {
-    Box::new(NullTerrain::new(seed))
+    Box::new(world::BlockTerrain::new(seed))
 }
 
 /// Makes the Terrain tool (TER-01 to TER-10).
