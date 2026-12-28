@@ -1,0 +1,9 @@
+{
+  "deviations": [
+    {
+      "ids": ["PRT-02", "G-13"],
+      "what": "When the target is too far away, the ghost does not show. Only the crosshair becomes pale.",
+      "why": "A red ghost always gives \"Blocked\" or \"No connection\" as its reason (C-06), and none of the two is correct here."
+    }
+  ]
+}
