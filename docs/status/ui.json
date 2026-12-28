@@ -49,16 +49,104 @@
       "note": "Shift flies down, but not during a terrain drag. Keys with Ctrl or Alt go to the browser."
     },
     "B-04": {
-      "status": "partial",
-      "note": "Esc cancels and frees the mouse. The text \"Click to continue\" is open."
+      "status": "done",
+      "note": "Esc cancels, frees the mouse and shows \"Click to continue\"."
     },
     "B-08": {
-      "status": "partial",
-      "note": "Keys are positions. Chrome and Edge give the letters, and the other browsers give the letter after the first push of a key. The help is open."
+      "status": "done",
+      "note": "Keys are positions. Chrome and Edge give the letters for the help. The other browsers give the letter after the first push of a key."
     },
     "B-10": {
       "status": "partial",
       "note": "The context menu, the middle-button scroll and the page scroll are off. It was tested in Chrome. A test in Firefox is open."
+    },
+    "CAT-05": {
+      "status": "partial",
+      "note": "The picker is complete. The grid shows the images when the brick pack has them. The layout with the images of the real pack was not examined."
+    },
+    "G-18": {
+      "status": "partial",
+      "note": "The picker shows the order of the pack and a top row with the last 8 bricks. The brick list belongs to the pack."
+    },
+    "COL-03": {
+      "status": "done",
+      "note": "4 columns, the name on hover, key C."
+    },
+    "CAM-07": {
+      "status": "done",
+      "note": "See B-05."
+    },
+    "UI-01": {
+      "status": "done",
+      "note": "The panel hides in the studio and behind an open picker."
+    },
+    "UI-02": {
+      "status": "done",
+      "note": "The line \"Tool\" also shows paint, delete and tile mode."
+    },
+    "UI-03": {
+      "status": "done",
+      "note": "The slider changes Settings::render_distance."
+    },
+    "UI-04": {
+      "status": "partial",
+      "note": "The checkbox is there. The lines belong to the renderer."
+    },
+    "UI-05": {
+      "status": "partial",
+      "note": "The checkbox is there. The brightness change belongs to the renderer."
+    },
+    "UI-06": {
+      "status": "done",
+      "note": "Shortcuts of the tool, then the shortcuts that always work."
+    },
+    "UI-07": {
+      "status": "done",
+      "note": "Number, name, size, direction, placement, snap distance and brick counts."
+    },
+    "UI-08": {
+      "status": "done",
+      "note": "A picker frees the mouse. Tools and flight then get no input."
+    },
+    "C-05": {
+      "status": "partial",
+      "note": "The panel has the switch \"Night sky\". The sky belongs to the renderer."
+    },
+    "C-06": {
+      "status": "done",
+      "note": "The four shapes and the label below the crosshair. The Brick tool gives the text."
+    },
+    "C-07": {
+      "status": "done",
+      "note": "The panel shows yaw, pitch and roll."
+    },
+    "G-11": {
+      "status": "partial",
+      "note": "The label becomes yellow at the limit. The Terrain tool gives the text."
+    },
+    "G-13": {
+      "status": "partial",
+      "note": "The crosshair becomes pale when the tool reports it."
+    },
+    "G-15": {
+      "status": "done",
+      "note": "The mouse is captured again. If the browser refuses, \"Click to continue\" shows."
+    },
+    "G-16": {
+      "status": "partial",
+      "note": "The slider shows chunks and studs. The fade belongs to the renderer."
+    },
+    "G-25": {
+      "status": "partial",
+      "note": "The panel has the sliders for volume and mouse sensitivity, and a place for the credits button."
+    },
+    "B-05": {
+      "status": "done",
+      "note": "Button in the panel. F11 stays with the browser."
+    },
+    "B-06": {
+      "status": "partial",
+      "note": "The panel has the three buttons and the save status. The save module does the work."
     }
   }
 }

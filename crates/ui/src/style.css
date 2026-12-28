@@ -1,0 +1,420 @@
+/* The style of the UI. `lib.rs` has the list of the classes for other modules. */
+#ui {
+  --ui-back: rgb(18 23 28 / 0.86);
+  --ui-line-color: rgb(255 255 255 / 0.14);
+  --ui-text: #f2f4f5;
+  --ui-text-soft: #aeb8c0;
+  --ui-accent: #fac80a;
+  color: var(--ui-text);
+  font: 13px/1.45 system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#ui [hidden] {
+  display: none !important;
+}
+
+#ui :focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+/* Slots. The mouse goes through them to the game. */
+.ui-slots {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ui-slots-left,
+.ui-slots-right {
+  top: 12px;
+  max-height: calc(100% - 24px);
+}
+
+.ui-slots-left {
+  left: 12px;
+  align-items: flex-start;
+}
+
+.ui-slots-right {
+  right: 12px;
+  align-items: flex-end;
+}
+
+.ui-slots-center {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-slots-full {
+  inset: 0;
+}
+
+.ui-slots-full > .ui-slot {
+  position: absolute;
+  inset: 0;
+}
+
+/* Shared parts. */
+.ui-panel,
+.ui-screen {
+  pointer-events: auto;
+  box-sizing: border-box;
+  background: var(--ui-back);
+}
+
+.ui-panel {
+  width: 290px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--ui-line-color);
+  border-radius: 8px;
+}
+
+.ui-screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: rgb(18 23 28 / 0.94);
+}
+
+.ui-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ui-accent);
+}
+
+.ui-heading {
+  margin: 10px 0 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-line-color);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ui-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ui-row > :first-child,
+.ui-note {
+  color: var(--ui-text-soft);
+}
+
+.ui-row > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-note {
+  font-size: 12px;
+}
+
+.ui-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ui-buttons:empty {
+  display: none;
+}
+
+.ui-button {
+  padding: 5px 8px;
+  border: 1px solid var(--ui-line-color);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.ui-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ui-button-main {
+  border-color: transparent;
+  background: var(--ui-accent);
+  color: #1b1b1b;
+  font-weight: 650;
+}
+
+.ui-button-main:hover {
+  background: #ffd940;
+}
+
+.ui-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.ui-setting output {
+  color: var(--ui-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-setting input {
+  margin: 0;
+  accent-color: var(--ui-accent);
+  cursor: pointer;
+}
+
+.ui-setting input[type="range"] {
+  width: 100%;
+  height: 18px;
+}
+
+.ui-setting input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+}
+
+.ui-key {
+  display: inline-block;
+  min-width: 9px;
+  padding: 0 5px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.1);
+  font: 11px/17px system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The help of the main panel. */
+.ui-help {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-line-color);
+}
+
+.ui-help-line {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 8px;
+  padding: 1px 0;
+  font-size: 12px;
+}
+
+.ui-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-content: flex-start;
+}
+
+/* Crosshair. */
+.ui-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+}
+
+.ui-crosshair g {
+  display: none;
+}
+
+.ui-crosshair[data-shape="plus"] g[data-shape="plus"],
+.ui-crosshair[data-shape="square"] g[data-shape="square"],
+.ui-crosshair[data-shape="drop"] g[data-shape="drop"],
+.ui-crosshair[data-shape="cross"] g[data-shape="cross"] {
+  display: inline;
+}
+
+.ui-crosshair path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-line-dark {
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 4.5;
+}
+
+.ui-line {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.ui-crosshair .ui-line-red {
+  stroke: #ff3b30;
+  stroke-width: 2.5;
+}
+
+.ui-dot {
+  fill: #fff;
+}
+
+.ui-crosshair .ui-drop {
+  fill: var(--ui-color);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.ui-crosshair.ui-pale {
+  opacity: 0.35;
+}
+
+.ui-crosshair-label,
+.ui-prompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: var(--ui-back);
+  white-space: nowrap;
+}
+
+.ui-crosshair-label {
+  top: calc(50% + 24px);
+  padding: 2px 9px;
+  font-weight: 600;
+}
+
+.ui-crosshair-label.ui-at-limit {
+  color: var(--ui-accent);
+}
+
+.ui-prompt {
+  top: calc(50% - 24px);
+  padding: 10px 22px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Pickers. */
+.ui-picker {
+  padding: 22px max(48px, calc(50% - 640px)) 48px;
+}
+
+.ui-picker-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.ui-bricks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+
+.ui-brick,
+.ui-color {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.07);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-brick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.ui-brick:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.ui-brick[aria-pressed="true"],
+.ui-color[aria-pressed="true"] {
+  border-color: var(--ui-accent);
+}
+
+.ui-brick-image {
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+}
+
+.ui-brick-image > span {
+  display: block;
+  transform-origin: 0 0;
+}
+
+.ui-brick-number {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.ui-colors {
+  display: grid;
+  grid-template-columns: repeat(4, 110px);
+  gap: 14px;
+  justify-content: center;
+  margin-top: 12vh;
+}
+
+.ui-color {
+  height: 110px;
+  border-width: 3px;
+  /* The stripes show through a transparent color. */
+  background:
+    linear-gradient(var(--ui-color), var(--ui-color)),
+    repeating-linear-gradient(45deg, #fff 0 8px, #8a949c 8px 16px);
+  background-clip: padding-box;
+}
+
+.ui-color:hover {
+  border-color: #fff;
+}
+
+/* The name of an item. */
+.ui-brick::after,
+.ui-color::after {
+  content: attr(data-name);
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 180px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #f2f4f5;
+  color: #14191e;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ui-brick:hover::after,
+.ui-bricks:not(:hover) > .ui-brick:focus-visible::after,
+.ui-color:hover::after,
+.ui-colors:not(:hover) > .ui-color:focus-visible::after {
+  opacity: 1;
+}

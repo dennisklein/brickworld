@@ -6,6 +6,16 @@
       ],
       "what": "The pitch stops at 89.5 degrees, a little before straight up and straight down.",
       "why": "The feature list says \"just past\" straight up. At or past 90 degrees the left and right sides of the view change places, which is the flip that the limit must prevent."
+    },
+    {
+      "ids": [
+        "UI-01",
+        "UI-03",
+        "UI-04",
+        "UI-05"
+      ],
+      "what": "The panel shows the settings and the world buttons only while the mouse is free (Esc). During play it shows the live data and the help.",
+      "why": "The player cannot click them while the game has the mouse, and the panel would cover more of the world."
     }
   ]
 }
