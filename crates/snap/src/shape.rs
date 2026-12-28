@@ -93,7 +93,9 @@ pub(crate) fn ray_box(ray: &Ray, b: &Aabb) -> Option<(f64, Axis)> {
     for i in 0..3 {
         let (o, d) = (ray.origin[i], ray.dir[i]);
         if d.abs() < 1e-12 {
-            if o <= b.min[i] || o >= b.max[i] {
+            // A ray in the plane of a side is in the box. If not, a ray in the plane
+            // between two bricks that touch goes through the wall that they make.
+            if o < b.min[i] || o > b.max[i] {
                 return None;
             }
             continue;
@@ -259,6 +261,22 @@ mod tests {
         // From the inside the box is open.
         assert!(ray_box(&ray([0.0, -12.0, 0.0], [0.0, 50.0, 0.0]), &b).is_none());
         assert_eq!(ray_span(&ray([0.0, -12.0, 0.0], [0.0, 50.0, 0.0]), &b), Some((0.0, 12.0)));
+    }
+
+    #[test]
+    fn prt_07_a_ray_in_the_plane_between_two_boxes_hits_them() {
+        let left = Aabb::from_ints(IVec3::new(-20, 0, -10), IVec3::new(0, 24, 10));
+        let right = Aabb::from_ints(IVec3::new(0, 0, -10), IVec3::new(20, 24, 10));
+        // The ray has x = 0 and no x component: it is in the plane where the boxes touch.
+        let between = ray([0.0, 50.0, 100.0], [0.0, 12.0, 10.0]);
+        for body in [left, right] {
+            let (t, side) = ray_box(&between, &body).expect("the ray hits the wall");
+            assert_eq!(side, Axis::PZ);
+            assert!((between.at(t).z - 10.0).abs() < 1e-9);
+        }
+        // Beside the plane of a side, the ray does not hit.
+        let beside = ray([0.001, 50.0, 100.0], [0.001, 12.0, 10.0]);
+        assert!(ray_box(&beside, &left).is_none());
     }
 
     #[test]
