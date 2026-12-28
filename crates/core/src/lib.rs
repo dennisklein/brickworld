@@ -9,6 +9,7 @@
 //! Start with [`units`] for lengths and axes, [`world`] for bricks and objects, and
 //! [`game`] for the parts of the running game.
 
+pub mod body;
 pub mod camera;
 pub mod colors;
 pub mod flight;

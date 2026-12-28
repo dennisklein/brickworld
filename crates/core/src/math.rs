@@ -49,6 +49,23 @@ impl Aabb {
         self.min.is_finite() && self.max.is_finite() && self.min.cmplt(self.max).all()
     }
 
+    /// The distance at which a ray goes into the box. 0 if the ray starts in the box.
+    pub fn ray_distance(&self, ray: &Ray) -> Option<f64> {
+        let (mut near, mut far) = (0.0f64, f64::INFINITY);
+        for axis in 0..3 {
+            let (origin, dir) = (ray.origin[axis], ray.dir[axis]);
+            if dir == 0.0 {
+                if origin < self.min[axis] || origin > self.max[axis] {
+                    return None;
+                }
+                continue;
+            }
+            let (a, b) = ((self.min[axis] - origin) / dir, (self.max[axis] - origin) / dir);
+            (near, far) = (near.max(a.min(b)), far.min(a.max(b)));
+        }
+        (near <= far).then_some(near)
+    }
+
     /// The box moved by `offset`.
     pub fn translated(&self, offset: DVec3) -> Self {
         Self::new(self.min + offset, self.max + offset)
@@ -68,5 +85,20 @@ impl Ray {
     /// The point at `distance` along the ray.
     pub fn at(&self, distance: f64) -> DVec3 {
         self.origin + self.dir * distance
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_ray_goes_into_a_box_at_its_nearest_side() {
+        let cube = Aabb::new(DVec3::ZERO, DVec3::splat(10.0));
+        let hit = |origin, dir| cube.ray_distance(&Ray { origin, dir });
+        assert_eq!(hit(DVec3::new(5.0, 5.0, 30.0), DVec3::NEG_Z), Some(20.0));
+        assert_eq!(hit(DVec3::splat(5.0), DVec3::X), Some(0.0), "it starts in the box");
+        assert_eq!(hit(DVec3::new(5.0, 5.0, 30.0), DVec3::Z), None, "the box is behind");
+        assert_eq!(hit(DVec3::new(11.0, 5.0, 30.0), DVec3::NEG_Z), None);
     }
 }

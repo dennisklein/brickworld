@@ -1,0 +1,17 @@
+/* The parts of the studio panel that the shared style does not have. */
+.studio-remove {
+  margin-top: 6px;
+}
+
+/* G-09: the button fills while the player holds it. The two classes are stronger than
+   the hover color of the shared style. */
+.ui-button.studio-discard {
+  background: linear-gradient(#b40000, #b40000) no-repeat left / var(--studio-hold, 0%) 100%
+    rgb(255 255 255 / 0.08);
+}
+
+/* The player uses the buttons while the mouse is free. The text "Click to continue"
+   must not cover the build and its front arrow then. */
+#ui:has(#ui-studio > .ui-panel:not([hidden])) .ui-prompt {
+  top: 80%;
+}

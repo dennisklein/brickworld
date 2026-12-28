@@ -248,6 +248,12 @@ impl GameState {
         }
     }
 
+    /// OBJ-04: the remove switch of the studio panel. The player uses it while the mouse
+    /// is free, so it works then too.
+    pub fn set_studio_remove(&mut self, on: bool) {
+        self.studio_tool = if on { ToolId::Delete } else { ToolId::Brick };
+    }
+
     // ---- Pickers (CAT-05, COL-03, UI-08) ----
 
     /// The key of a picker opens it, and the same key closes it (B-04).
@@ -547,5 +553,14 @@ mod tests {
         assert_eq!(loaded.settings.render_distance, 16);
         assert_eq!((loaded.settings.volume, loaded.settings.mouse_sensitivity), (0.8, 0.1));
         assert_eq!((loaded.build_tool, loaded.part, loaded.recent_parts.len()), (Terrain, None, 0));
+    }
+
+    #[test]
+    fn obj_04_the_remove_switch_works_with_a_free_mouse() {
+        let mut state = GameState { place: Place::Studio, ..GameState::default() };
+        state.set_studio_remove(true);
+        assert_eq!(state.active_tool(), Some(ToolId::Delete));
+        state.set_studio_remove(false);
+        assert_eq!(state.active_tool(), Some(ToolId::Brick));
     }
 }

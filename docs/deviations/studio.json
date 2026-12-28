@@ -1,0 +1,35 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "G-05",
+        "OBJ-09"
+      ],
+      "what": "The camera turns to the middle of a new object. Its position does not change.",
+      "why": "The object is on the stud grid and can appear higher, so the crosshair would not always be on it. J must work immediately."
+    },
+    {
+      "ids": [
+        "G-05"
+      ],
+      "what": "If the page starts in the studio, a tree can be in the way of a new object.",
+      "why": "The world loads its trees only when the player is in the world (OBJ-02). The object goes through a tree without damage, and the player can park it again (G-27)."
+    },
+    {
+      "ids": [
+        "REM-09",
+        "CAM-08"
+      ],
+      "what": "Alt+Tab also releases a controlled object.",
+      "why": "The browser frees the mouse for Alt+Tab and for Esc in the same way. The object stays where it is."
+    },
+    {
+      "ids": [
+        "OBJ-02",
+        "OBJ-09"
+      ],
+      "what": "The keys O and Enter work only while the game has the mouse. With a free mouse, the buttons of the panel do the same.",
+      "why": "UI-08: the keys of the game are off then. Enter must not spawn a build while the start screen shows."
+    }
+  ]
+}
