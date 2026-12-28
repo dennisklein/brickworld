@@ -1,0 +1,23 @@
+[package]
+name = "brick-render"
+description = "Brickgame: rendering with WebGL 2."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+brick-core.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bytemuck.workspace = true
+glow.workspace = true
+wasm-bindgen.workspace = true
+web-sys = { workspace = true, features = ["Document", "Element", "HtmlCanvasElement", "WebGl2RenderingContext", "Window"] }
+
+[dev-dependencies]
+brick-fixtures.workspace = true
+
+[lints]
+workspace = true
