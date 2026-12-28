@@ -191,6 +191,12 @@ pub trait Terrain {
     /// that (G-02). Cells outside the world are ignored.
     fn set_blocks(&mut self, edits: &[BlockEdit], reason: TerrainChangeReason);
 
+    /// C-09: the meshes show the blocks of this box as if they were deleted, with the
+    /// walls and the floor of the hole. `None` shows all blocks again. It changes only
+    /// the meshes: all other methods continue to see the blocks. The box goes from the
+    /// first cell to the second cell, and it contains both.
+    fn hide_box(&mut self, hidden: Option<(Cell, Cell)>);
+
     /// The first block that the ray hits within `max_distance` LDU.
     fn raycast(&self, ray: &Ray, max_distance: f64) -> Option<TerrainHit>;
     /// True when a block overlaps the box. Bricks cannot go into terrain.

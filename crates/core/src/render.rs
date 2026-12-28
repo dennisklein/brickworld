@@ -53,7 +53,8 @@ pub struct TerrainChunkMesh {
     pub colors: Vec<u8>,
     /// `TERRAIN_VERTEX_*` bits of each vertex. Seams do not show on tiles and undersides.
     pub flags: Vec<u8>,
-    /// A random value of each vertex, the same for all vertices of one block (UI-05).
+    /// Not in use: always 0. The renderer makes the brightness change of a block (UI-05)
+    /// from its position. Thus a face can be one large rectangle for many blocks.
     pub shades: Vec<u8>,
     /// 3 values for each triangle.
     pub indices: Vec<u32>,
@@ -104,8 +105,6 @@ pub struct Overlay {
     pub boxes: Vec<OverlayBox>,
     /// Translucent terrain blocks, with small studs or flat for tiles.
     pub blocks: Vec<(Cell, BlockValue)>,
-    /// Terrain cells that the renderer hides while this overlay is there (C-09).
-    pub hidden_cells: Vec<Cell>,
 }
 
 /// What the renderer reads for one frame.

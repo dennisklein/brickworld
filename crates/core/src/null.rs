@@ -47,6 +47,7 @@ impl Terrain for NullTerrain {
         BlockValue::EMPTY
     }
     fn set_blocks(&mut self, _edits: &[BlockEdit], _reason: TerrainChangeReason) {}
+    fn hide_box(&mut self, _hidden: Option<(Cell, Cell)>) {}
     fn raycast(&self, _ray: &Ray, _max_distance: f64) -> Option<TerrainHit> {
         None
     }
