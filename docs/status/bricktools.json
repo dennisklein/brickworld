@@ -28,6 +28,22 @@
       "status": "done",
       "note": "One right click deletes one brick: of the world, of an object, of the studio build or of the scenery. A terrain block in front of a brick protects it."
     },
+    "PRT-08": {
+      "status": "done",
+      "note": "R starts the Delete tool from each other tool. One left click deletes one brick, and never terrain."
+    },
+    "COL-04": {
+      "status": "done",
+      "note": "P starts the Paint tool, and P again goes back. The crosshair is the filled drop of C-06."
+    },
+    "COL-05": {
+      "status": "done",
+      "note": "Paints while the left button is down. The tool also paints what the crosshair crossed between two frames, so a quick stroke has no holes."
+    },
+    "COL-06": {
+      "status": "done",
+      "note": "The new block keeps the tile bit of the old block."
+    },
     "SNP-10": {
       "status": "done",
       "note": "Wheel 0.5 studs, [ and ] 0.25 studs. The first step starts at the distance of the ghost."
@@ -38,7 +54,11 @@
     },
     "OBJ-07": {
       "status": "partial",
-      "note": "The Brick tool works in the studio with the same keys. It places and deletes only bricks of the build."
+      "note": "The Brick tool and the Delete tool work in the studio with the same keys. They change only bricks of the build."
+    },
+    "OBJ-11": {
+      "status": "done",
+      "note": "Paint and Delete change only the brick at the crosshair. An object goes away with its last brick."
     },
     "C-03": {
       "status": "done",
@@ -48,9 +68,17 @@
       "status": "done",
       "note": "A red ghost always has the text \"Blocked\" or \"No connection\"."
     },
+    "G-08": {
+      "status": "done",
+      "note": "The right button does nothing in the Paint tool and in the Delete tool. The game state has the rules for the keys."
+    },
     "G-13": {
-      "status": "partial",
-      "note": "The Brick tool: 140 studs, or the edge of the visible world. For a target behind that, the crosshair is pale and there is no ghost."
+      "status": "done",
+      "note": "140 studs, or the edge of the visible world. The crosshair is pale for a visible target behind that. For the Delete tool, only bricks are targets."
+    },
+    "G-20": {
+      "status": "done",
+      "note": "The tools paint and delete scenery as each other brick, and the change stays when the chunk loads again."
     }
   }
 }
