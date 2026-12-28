@@ -16,3 +16,9 @@ port = 5173
 stage = "post_build"
 command = "cargo"
 command_arguments = ["run", "--quiet", "--package", "xtask", "--", "status", "--html"]
+
+# B-09: the service worker with the list of all files of this build (dist/sw.js).
+[[hooks]]
+stage = "post_build"
+command = "cargo"
+command_arguments = ["run", "--quiet", "--package", "xtask", "--", "offline"]

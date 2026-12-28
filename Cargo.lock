@@ -8,6 +8,8 @@ version = "0.1.0"
 dependencies = [
  "brick-core",
  "brick-fixtures",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
@@ -104,6 +106,9 @@ version = "0.1.0"
 dependencies = [
  "brick-core",
  "brick-fixtures",
+ "js-sys",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

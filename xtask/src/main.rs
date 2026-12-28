@@ -4,8 +4,10 @@
 //! cargo xtask check            runs all checks of CI, in the order of CI
 //! cargo xtask status           examines and counts the feature status files
 //! cargo xtask status --html    also writes the status page (dist/status.html)
+//! cargo xtask offline          writes the service worker (dist/sw.js)
 //! ```
 
+mod offline;
 mod status;
 
 use std::path::{Path, PathBuf};
@@ -36,6 +38,11 @@ fn root() -> PathBuf {
         .to_path_buf()
 }
 
+/// The folder of the built page. Trunk gives the one of the build that is in progress.
+fn dist() -> PathBuf {
+    std::env::var_os("TRUNK_STAGING_DIR").map_or_else(|| root().join("dist"), PathBuf::from)
+}
+
 fn check() -> Result<(), String> {
     for (name, command) in CHECKS {
         println!("\n== {name}: {}", command.join(" "));
@@ -54,9 +61,7 @@ fn status(args: &[String]) -> Result<(), String> {
     let report = status::collect(&root().join("docs"))?;
     print!("{}", report.summary());
     if args.iter().any(|arg| arg == "--html") {
-        // Trunk gives the folder of the build that is in progress.
-        let dir = std::env::var_os("TRUNK_STAGING_DIR")
-            .map_or_else(|| root().join("dist"), PathBuf::from);
+        let dir = dist();
         let file = dir.join("status.html");
         std::fs::create_dir_all(&dir)
             .and_then(|()| std::fs::write(&file, report.html()))
@@ -71,7 +76,9 @@ fn main() -> ExitCode {
     let result = match args.first().map(String::as_str) {
         Some("check") => check(),
         Some("status") => status(&args[1..]),
-        _ => Err("Use: cargo xtask check | cargo xtask status [--html]".to_string()),
+        Some("offline") => offline::write(&root().join(offline::TEMPLATE), &dist()),
+        _ => Err("Use: cargo xtask check | cargo xtask status [--html] | cargo xtask offline"
+            .to_string()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

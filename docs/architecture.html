@@ -314,8 +314,20 @@
       <tr>
         <td>JavaScript</td>
         <td>
-          The repository has no JavaScript file. The build tools make the loader for the
-          WebAssembly file. The UI is HTML that Rust makes with <code>web-sys</code>.
+          The repository has one JavaScript file: the service worker. The build tools make the
+          loader for the WebAssembly file. The UI is HTML that Rust makes with
+          <code>web-sys</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>Offline use</td>
+        <td>
+          <code>cargo xtask offline</code> writes <code>dist/sw.js</code> from
+          <code>crates/start/src/sw.js</code>, with the list of all files of the build. The worker
+          stores these files. With a network, each file comes from the server, so a reload always
+          gives the newest version. Without a network, all files come from the last stored release.
+          A new file in <code>web/</code> whose content can change at the same address must go into
+          the list <code>TEXTS</code> in <code>xtask/src/offline.rs</code>.
         </td>
       </tr>
       <tr>

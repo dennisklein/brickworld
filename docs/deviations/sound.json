@@ -1,0 +1,26 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "B-09",
+        "GEN-01"
+      ],
+      "what": "The repository has one JavaScript file: the service worker (crates/start/src/sw.js).",
+      "why": "A start without a network needs a service worker, and the browser accepts it only as a script file. It has only the rules for the stored files."
+    },
+    {
+      "ids": [
+        "B-09"
+      ],
+      "what": "With a network, the game asks the server for each file and does not start from the stored files first.",
+      "why": "An old version must not open a world that a newer version saved. Thus a reload always gives the newest version."
+    },
+    {
+      "ids": [
+        "G-25"
+      ],
+      "what": "The deletion of an object or of the studio build makes one pop, and a spawn makes one deep click. During a drag, the same sound starts at most each 0.06 seconds.",
+      "why": "One sound for each brick at the same time is only loud noise."
+    }
+  ]
+}
