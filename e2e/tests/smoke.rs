@@ -21,7 +21,7 @@ fn gen_02_the_release_page_has_no_fixture_brick() {
     page.wait_for_game();
     page.wait_for("document.documentElement.dataset.bricks", 30);
     assert_eq!(page.root_attribute("data-bricks").as_deref(), Some("0"));
-    assert_eq!(page.root_attribute("data-pack-bricks").as_deref(), Some("0"));
+    assert_eq!(page.root_attribute("data-pack-bricks").as_deref(), Some("80"));
 
     let mut programs = 0;
     for entry in std::fs::read_dir(dist()).unwrap().flatten() {

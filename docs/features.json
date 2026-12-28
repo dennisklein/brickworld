@@ -16,7 +16,7 @@
       "title": "Complete project",
       "text": "The project builds and runs immediately when the LDraw library is in its folder. No placeholder cubes. “Smooth performance”, no number given.",
       "owner": "qa",
-      "decision": "In discussion with Dennis: how LDraw data comes into the browser. Until a decision, the brick pack of B-01 is the plan."
+      "decision": "Dennis agreed to the brick pack of B-01: the players do not install or select anything."
     },
     {
       "id": "CAT-01",
@@ -25,7 +25,7 @@
       "title": "LDraw brick models",
       "text": "The game loads real LDraw models from a local folder: parts, primitives and connection data. Folder: data/ldraw.",
       "owner": "pack",
-      "decision": "Dennis: adapt to the browser. Until a decision on GEN-02, the brick pack of B-01 is the plan."
+      "decision": "Dennis changed this item: the game loads the brick pack of B-01, not a local folder."
     },
     {
       "id": "CAT-02",

@@ -24,6 +24,7 @@ The tools are `rustup` (it reads `rust-toolchain.toml`) and `trunk` 0.22.
 | `trunk serve --features fixtures`      | Starts the page at `localhost:5173`. Add `?fixtures&flat` to the address for fixture bricks and the flat terrain. |
 | `trunk build --release`                | The page for GitHub Pages in `dist/`, with `dist/status.html`.     |
 | `cargo test --package e2e`             | Browser tests in `e2e/`. They need `dist/` and Chrome.             |
+| `cargo run --release --package brickpack` | Makes the brick pack in `web/pack/` again, after a change of the brick list in `tools/brickpack/src/catalog.rs`. Add `-- --preview` for test images in `data/preview/`. |
 | `cargo xtask status`                   | Examines and counts the feature status files.                      |
 
 ## Crates and owners

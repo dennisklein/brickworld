@@ -1,10 +1,14 @@
 //! Brick pack. Loads the brick pack (B-01) that `tools/brickpack` makes from LDraw data.
 //!
-//! This file is a stub: it has the functions that `brickgame` calls, and they do
-//! nothing. The thread of this module replaces their bodies and keeps their names
-//! and types. See `CLAUDE.md` for the rules.
+//! [`format`] has the layout of the files. The build tool writes them with
+//! [`format::encode`], and the page reads them with [`format::decode`], so the two
+//! sides cannot differ. `web.rs` gets the files from the web server.
 
 use brick_core::pack::BrickPack;
+
+pub mod format;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
 /// Why the pack did not load.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,9 +25,15 @@ impl std::error::Error for PackError {}
 /// Loads the pack files from `base_url`, for example `"pack/"`. The address is
 /// relative to the page, because the page is not at the root of its host (GEN-01).
 ///
-/// STUB: gives an empty pack. GEN-02: the game never shows a substitute for a brick,
-/// so a file that is missing or wrong is an error, not an empty pack.
+/// GEN-02: the game never shows a substitute for a brick, so a file that is missing
+/// or wrong is an error, not an empty pack.
+#[cfg(target_arch = "wasm32")]
 pub async fn load_brick_pack(base_url: &str) -> Result<BrickPack, PackError> {
-    let _ = base_url;
-    Ok(BrickPack::default())
+    web::load(base_url).await
+}
+
+/// Only a browser can load the pack. Tests on the developer PC use [`format::decode`].
+#[cfg(not(target_arch = "wasm32"))]
+pub async fn load_brick_pack(base_url: &str) -> Result<BrickPack, PackError> {
+    Err(PackError(format!("{base_url} needs a browser")))
 }

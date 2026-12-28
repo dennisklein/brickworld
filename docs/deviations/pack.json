@@ -1,0 +1,27 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "CAT-01",
+        "B-01"
+      ],
+      "what": "The pack uses the LDraw parts library of 2022-06 from a copy on GitHub, not the newest library from ldraw.org.",
+      "why": "ldraw.org gives only the newest library, so the same build could give different bricks on a different day. The copy has a fixed revision, and the connection data is from the same time."
+    },
+    {
+      "ids": [
+        "CAT-02"
+      ],
+      "what": "The full shapes of the 6 decorative bricks have fewer faces than in LDraw. The surface moves by approximately 0.12 LDU or less, which is 0.05 mm on a real brick.",
+      "why": "The plants have up to 5,700 faces, and many of them stand in the world as scenery (WLD-04)."
+    },
+    {
+      "ids": [
+        "CAT-02",
+        "PRT-04"
+      ],
+      "what": "Brick 4229 (plate 2 x 2 with jet engine) has no sockets on its underside. It hangs below a brick with its 4 studs.",
+      "why": "The real brick is the same: the engine is where the sockets would be."
+    }
+  ]
+}
