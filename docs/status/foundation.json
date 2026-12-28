@@ -1,0 +1,24 @@
+{
+  "items": {
+    "GEN-01": {
+      "status": "partial",
+      "note": "The page is Rust compiled to WebAssembly. It starts with WebGL 2 below /brickworld/ and joins all modules. The modules are stubs."
+    },
+    "COL-01": {
+      "status": "done",
+      "note": "crates/core/src/colors.rs has the 11 colors with their LDraw codes."
+    },
+    "C-05": {
+      "status": "partial",
+      "note": "Settings::night_sky is in the preferences (G-24). The stub renderer shows it as a sky color. The panel switch and the star sky are open."
+    },
+    "G-08": {
+      "status": "done",
+      "note": "crates/core/src/state.rs and tools.rs have the rules, with tests. The tools use them."
+    },
+    "B-11": {
+      "status": "partial",
+      "note": "The build is a static page with a workflow for GitHub Pages. The note for phones is open."
+    }
+  }
+}

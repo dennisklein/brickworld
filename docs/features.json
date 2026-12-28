@@ -1,0 +1,1590 @@
+{
+  "items": [
+    {
+      "id": "GEN-01",
+      "kind": "feature",
+      "group": "Product",
+      "title": "Brickgame for PC",
+      "text": "A 3D game in the browser that you use with a mouse and a keyboard. It is written in Rust, compiled to WebAssembly, and draws with WebGL. It is a client-side page with no server program, on the GitHub Pages site of dennisklein/brickworld. Game data and the save mechanism use what the browser gives. It joins editable block terrain with a catalog of real bricks. Name: Brickgame.",
+      "owner": "foundation",
+      "decision": "Dennis changed this item: browser, Rust, WebAssembly, WebGL, no server, GitHub Pages."
+    },
+    {
+      "id": "GEN-02",
+      "kind": "feature",
+      "group": "Product",
+      "title": "Complete project",
+      "text": "The project builds and runs immediately when the LDraw library is in its folder. No placeholder cubes. “Smooth performance”, no number given.",
+      "owner": "qa",
+      "decision": "In discussion with Dennis: how LDraw data comes into the browser. Until a decision, the brick pack of B-01 is the plan."
+    },
+    {
+      "id": "CAT-01",
+      "kind": "feature",
+      "group": "Brick catalog",
+      "title": "LDraw brick models",
+      "text": "The game loads real LDraw models from a local folder: parts, primitives and connection data. Folder: data/ldraw.",
+      "owner": "pack",
+      "decision": "Dennis: adapt to the browser. Until a decision on GEN-02, the brick pack of B-01 is the plan."
+    },
+    {
+      "id": "CAT-02",
+      "kind": "feature",
+      "group": "Brick catalog",
+      "title": "Accurate brick geometry",
+      "text": "Each brick shows its studs, underside tubes, slopes and prints. Stud and socket positions are authentic. No plain cubes.",
+      "owner": "pack"
+    },
+    {
+      "id": "CAT-03",
+      "kind": "feature",
+      "group": "Brick catalog",
+      "title": "Curated brick set",
+      "text": "The catalog is a selected set of bricks, not the full library. 12 families: basic bricks and plates; slopes; round bricks and cones; panels and walls; arches; windshields, wings and dishes; printed tiles; jumper plates; headlight bricks; side-stud bricks; jet-engine plates; decorative bricks (tree, crystal). Number of bricks: not given.",
+      "owner": "pack"
+    },
+    {
+      "id": "CAT-04",
+      "kind": "feature",
+      "group": "Brick catalog",
+      "title": "Brick names",
+      "text": "The player sees each brick with its LDraw number and its name.",
+      "owner": "pack"
+    },
+    {
+      "id": "CAT-05",
+      "kind": "feature",
+      "group": "Brick catalog",
+      "title": "Brick picker",
+      "text": "A full-screen grid shows a rendered image of each brick. A click selects the brick, starts the Brick tool and closes the picker. Key: X. Number below the image. Full name on hover.",
+      "owner": "ui"
+    },
+    {
+      "id": "COL-01",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Color palette",
+      "text": "The player selects from a fixed set of colors. 11 colors: Red, Blue, Green, Yellow, White, Gray, Brown, Grass green, Dark Gray, Black, Trans Neon Orange.",
+      "owner": "foundation"
+    },
+    {
+      "id": "COL-02",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Transparent color",
+      "text": "Trans Neon Orange is semi-transparent. All other colors are opaque. 1 of 11 colors.",
+      "owner": "render"
+    },
+    {
+      "id": "COL-03",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Color picker",
+      "text": "A grid shows the colors. A click selects a color and closes the picker. Key: C. 4 columns. Name on hover.",
+      "owner": "ui"
+    },
+    {
+      "id": "COL-04",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Paint mode",
+      "text": "A key sets paint mode to on or off. A crosshair in the selected color shows at the screen center. Key: P.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "COL-05",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Continuous paint",
+      "text": "Hold the left mouse button to paint each block or brick below the crosshair. Button: left, hold.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "COL-06",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Paint keeps the block type",
+      "text": "A painted terrain block stays a studded plate or a smooth tile.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "COL-07",
+      "kind": "feature",
+      "group": "Color and paint",
+      "title": "Paint keeps fixed details",
+      "text": "Paint changes only the main body color of a brick. Prints and molded colors do not change.",
+      "owner": "render"
+    },
+    {
+      "id": "WLD-01",
+      "kind": "feature",
+      "group": "World",
+      "title": "Terrain on a plate grid",
+      "text": "Terrain blocks have the size of a plate and the same scale as the bricks. Block: 1 stud wide, 1 plate high. 3 blocks = 1 brick height.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-02",
+      "kind": "feature",
+      "group": "World",
+      "title": "Endless generated world",
+      "text": "The game generates the terrain. The world has no horizontal limit.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-03",
+      "kind": "feature",
+      "group": "World",
+      "title": "World height",
+      "text": "The world has a fixed vertical range. Total: 384 plates (128 brick heights). Ground: approximately 96 plates (32 brick heights) above the bottom.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-04",
+      "kind": "feature",
+      "group": "World",
+      "title": "Natural scenery",
+      "text": "Generated scenery bricks, such as trees, can stand on the terrain. Quantity and types: not given.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-05",
+      "kind": "feature",
+      "group": "World",
+      "title": "Permanent scenery changes",
+      "text": "Scenery that you paint or delete stays changed. It does not come back.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-06",
+      "kind": "feature",
+      "group": "World",
+      "title": "Studs on terrain",
+      "text": "The top of a terrain block has round 3D studs. Full detail when near.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-07",
+      "kind": "feature",
+      "group": "World",
+      "title": "Smooth tiles",
+      "text": "A terrain block can also be a tile with a flat, glossy top and no studs. Tile mode is off or on.",
+      "owner": "terrain"
+    },
+    {
+      "id": "WLD-08",
+      "kind": "feature",
+      "group": "World",
+      "title": "Hollow undersides",
+      "text": "The underside of terrain has rims and tubes. Bricks can attach to it.",
+      "owner": "terrain"
+    },
+    {
+      "id": "CAM-01",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Free flight",
+      "text": "The camera flies in all directions. W A S D in the view direction. Space up. Ctrl down. Speed: not given.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-02",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "No camera collision",
+      "text": "The camera goes through terrain and bricks. There is no gravity and no walking.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-03",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Mouse look",
+      "text": "The mouse turns the view smoothly. A pitch limit prevents a flip. Limit: “just past straight up/down”. No angle given.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-04",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Field of view",
+      "text": "The view is wide and first-person. Approximately 70°.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-05",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Mouse capture",
+      "text": "The first click in the window only captures the mouse. It does not build or delete. Esc releases the mouse.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-06",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Clean focus loss",
+      "text": "When you leave the window with a key pressed, the game releases the key. The camera does not drift. Alt+Tab.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-07",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Full screen",
+      "text": "A key sets borderless full screen to on or off. Key: F11.",
+      "owner": "ui"
+    },
+    {
+      "id": "CAM-08",
+      "kind": "feature",
+      "group": "Camera and input",
+      "title": "Esc sequence",
+      "text": "Esc does one step at a time. Close picker, then cancel terrain drag, then release mouse. Studio: release mouse, then discard. Remote control: release object.",
+      "owner": "ui"
+    },
+    {
+      "id": "TER-01",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Terrain tool and tile key",
+      "text": "A key starts the Terrain tool. The same key then sets tile mode to on or off. Key: T. Tile mode needs a captured mouse and no other active mode.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-02",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Place one block",
+      "text": "A left click puts one block on the face that you point at. The face can be terrain or a brick. Button: left, click.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-03",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Terrain reach",
+      "text": "You can place and dig up to a maximum distance. Approximately 140 studs horizontal, 144 plates (48 brick heights) up or down.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-04",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Fill an area",
+      "text": "A left drag makes a rectangle. The game fills it when you release the button. It fills only empty space. Height: 1 plate.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-05",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Delete an area",
+      "text": "A right drag deletes a rectangle. Blocks disappear during the drag and come back when the box becomes smaller. Release to confirm. Button: right, click or drag.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-06",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Cancel a delete drag",
+      "text": "A cancel puts all blocks back. Left click, Esc or Alt+Tab.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-07",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Cancel a place drag",
+      "text": "The right mouse button cancels a place drag. Button: right.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-08",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Set the box height",
+      "text": "Hold a key during a drag to change the height of the box. Release it to change the base again. Key: Shift. Direction: view pitch.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-09",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Drag preview",
+      "text": "A translucent preview shows the affected blocks. With small studs, or flat in tile mode. Red for a deletion.",
+      "owner": "terrain"
+    },
+    {
+      "id": "TER-10",
+      "kind": "feature",
+      "group": "Terrain tool",
+      "title": "Large areas",
+      "text": "One drag can change a very large area. Maximum: approximately 80,000 blocks.",
+      "owner": "terrain"
+    },
+    {
+      "id": "PRT-01",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Brick tool",
+      "text": "A key starts the Brick tool. It stops paint mode and delete mode. Key: F.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-02",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Placement ghost",
+      "text": "A 3D preview shows the position and direction of the held brick. A left click places the brick when the ghost is green. Green: valid. Red: not valid, click does nothing.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-03",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Blocked label",
+      "text": "A label shows below the crosshair when another brick or a block is in the way. Text: “Blocked”.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-04",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Bricks must connect",
+      "text": "You cannot place a brick in empty space. Each brick in the world must connect to something.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-05",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Horizontal rotation",
+      "text": "Turn the held brick in steps. Q / E or ← / →. Step: 90°.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-06",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Tilt",
+      "text": "Tilt the held brick forward or back. The direction is relative to your view. ↑ / ↓. Step: 90°.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-07",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Delete one brick",
+      "text": "A right click deletes the brick that you point at. Button: right, in the Brick tool.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "PRT-08",
+      "kind": "feature",
+      "group": "Brick tool",
+      "title": "Brick Delete mode",
+      "text": "A mode that deletes bricks with a left click. It starts from any tool. It does not delete terrain. Key: R. Red crosshair.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "SNP-01",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Flush snap",
+      "text": "Bricks snap with no gap. The game never turns a brick to make it fit. Gap: 0.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-02",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Snap to studs",
+      "text": "Underside sockets snap to open studs on terrain or on bricks. Not on smooth tiles. Not on covered studs.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-03",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Side connections",
+      "text": "Side studs and side sockets connect. You can build sideways. For example: headlight bricks, side-stud bricks.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-04",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Hang below overhangs",
+      "text": "A brick hangs from terrain or bricks above it. Its top studs go into the underside sockets. The file tells you to turn the brick upside-down.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-05",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Tube on one stud or between four",
+      "text": "An underside tube, as on a 1×1 round brick, fits on one stud or in the space between four studs. Between four: all 4 studs must be there.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-06",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Center tube of 2×2 round bricks",
+      "text": "On a stud that stands alone, the brick centers on that stud. In a group of studs, it uses its four corner sockets. 1 alone, or 4 corners.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-07",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Cantilever",
+      "text": "A long brick can hold on only its end studs. Point near the outer studs.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-08",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Brick on brick, all directions",
+      "text": "Bricks snap to other bricks turned, sideways or upside-down. 90° turns.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-09",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Automatic snap",
+      "text": "The brick goes to the best connection near the surface that you point at. It does not jump between options. Default mode. Prefers connections with many studs.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-10",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Manual snap distance",
+      "text": "You set how far away the brick attaches. The game selects the connection nearest to that distance. This also works when you point at the sky. 0.5 to 64 studs. Wheel step: 0.5. [ / ] step: 0.25. The UI shows the distance.",
+      "owner": "snap"
+    },
+    {
+      "id": "SNP-11",
+      "kind": "feature",
+      "group": "Snapping",
+      "title": "Back to automatic snap",
+      "text": "One input sets the snap back to automatic. Middle click or 0.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "OBJ-01",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Rigid objects",
+      "text": "An object is a group of bricks that moves as one unit, for example a spaceship.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-02",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Isolated studio",
+      "text": "A separate dark space for objects. The world is hidden and world generation stops. Key: O.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-03",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Studio camera",
+      "text": "A separate fly camera starts at an angle and looks down at an invisible floor. Floor height: 0.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-04",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Studio panel",
+      "text": "A side panel for the build. Brick count, brick button, color button, remove switch, Spawn object, Cancel.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-05",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Free first brick",
+      "text": "The first brick goes anywhere on the floor or at the aim point. No connection necessary.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-06",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Connected next bricks",
+      "text": "All subsequent bricks must snap to bricks in the studio and must not overlap them. No terrain collision.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-07",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Same brick controls",
+      "text": "Pickers, rotation, snap distance, flight, place and remove work as in the world. No paint in the studio.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-08",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Discard the build",
+      "text": "You can cancel and go back to the world as you left it. Esc two times, or Cancel.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-09",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Spawn the object",
+      "text": "The build goes into the world at the camera position. The arrangement of the bricks does not change. You go back to your usual camera. Enter or the button. Minimum: 1 brick.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-10",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "No second studio edit",
+      "text": "A spawned object cannot go back into the studio.",
+      "owner": "studio"
+    },
+    {
+      "id": "OBJ-11",
+      "kind": "feature",
+      "group": "Object studio",
+      "title": "Edit bricks of an object",
+      "text": "In the world you can paint or delete one brick of an object. The other bricks stay.",
+      "owner": "bricktools"
+    },
+    {
+      "id": "REM-01",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Take control",
+      "text": "Point at any brick of a spawned object and push the key. Key: J.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-02",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Control help box",
+      "text": "A small box shows the controls. Name: Object Control.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-03",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Chase camera",
+      "text": "The camera goes behind and slightly above the object. The distance agrees with the object size.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-04",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Other keys are off",
+      "text": "Other hotkeys do not work during remote control.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-05",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Mouse steering",
+      "text": "The mouse turns the heading and the pitch of the object. Roll: not given.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-06",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Object movement",
+      "text": "The object flies where its nose points. W / S along the nose. A / D sideways. Space / Ctrl up and down in world space.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-07",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Object speed",
+      "text": "The movement is quick and smooth. Approximately 20 studs per second.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-08",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "No object collision",
+      "text": "The object goes through all things. It stays where you leave it, also in a hill or in the air.",
+      "owner": "studio"
+    },
+    {
+      "id": "REM-09",
+      "kind": "feature",
+      "group": "Remote control",
+      "title": "Release control",
+      "text": "The camera goes back to its position before remote control. The tools work again. J or Esc.",
+      "owner": "studio"
+    },
+    {
+      "id": "VIS-01",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Glossy plastic",
+      "text": "Bricks have strong colors, a soft highlight, a sharp clear-coat shine and a subtle sky reflection. Gentle brightness variation.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-02",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Sun and shadows",
+      "text": "A fixed sun makes real-time shadows on terrain and bricks. Sun direction: fixed.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-03",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Contact shading",
+      "text": "Corners and joints between bricks are softly darker. Not for transparent bricks.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-04",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Glass look",
+      "text": "Transparent bricks have a glassy shine and brighter rims. No solid shadows.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-05",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Sky",
+      "text": "The sky is a blue gradient with a sun, or a black sky with stars and a distant sun. 2 looks, “depending on the environment”.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-06",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Clean image",
+      "text": "Edges are smooth. Highlights are bright and do not wash out. Anti-aliasing. Method: not given.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-07",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "Simple distant studs",
+      "text": "Studs that are far away are simpler or not shown. This keeps the frame rate smooth. Thousands of studs and bricks. Distance: not given.",
+      "owner": "render"
+    },
+    {
+      "id": "VIS-08",
+      "kind": "feature",
+      "group": "Visual style",
+      "title": "No fog",
+      "text": "No fog hides the view. “By default”.",
+      "owner": "render"
+    },
+    {
+      "id": "UI-01",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Main panel",
+      "text": "One panel stays on the screen in normal play. Title: “Brickgame”. Hidden in the studio.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-02",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Live data",
+      "text": "The panel shows the condition of the game. FPS, position, chunk count, tool, and the paint, delete and tile modes.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-03",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Render distance",
+      "text": "A slider sets how far you see terrain. 2 to 16. Default: 8. Unit: not given.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-04",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Visible block seams",
+      "text": "A checkbox shows thin lines between terrain blocks. Name in the file: “Visible brick seams”. Default: off. Not on tiles and undersides.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-05",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Alternating block colors",
+      "text": "A checkbox gives each terrain block a very small random brightness change. Name in the file: “Alternating brick colors”. Default: off.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-06",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Context help",
+      "text": "The panel shows the shortcuts for the current tool.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-07",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Selected brick data",
+      "text": "In the Brick tool, the panel shows data about the held brick. Number, width × depth (studs), height (plates), yaw and pitch, blocked, number of bricks and scenery bricks.",
+      "owner": "ui"
+    },
+    {
+      "id": "UI-08",
+      "kind": "feature",
+      "group": "Main window",
+      "title": "Pickers stop game input",
+      "text": "When a picker is open, the mouse is free. Movement and placement keys do nothing.",
+      "owner": "ui"
+    },
+    {
+      "id": "SAV-01",
+      "kind": "feature",
+      "group": "Save and start",
+      "title": "Automatic save",
+      "text": "The game saves on a normal exit and loads on start. There are no save menus. File: save.bin in the game folder.",
+      "owner": "save"
+    },
+    {
+      "id": "SAV-02",
+      "kind": "feature",
+      "group": "Save and start",
+      "title": "Saved data",
+      "text": "The file keeps all changes to the world. Terrain changes (color, stud or tile). Your bricks (position, direction, color). Changed scenery. Objects with position and direction.",
+      "owner": "save"
+    },
+    {
+      "id": "SAV-03",
+      "kind": "feature",
+      "group": "Save and start",
+      "title": "Data that is not saved",
+      "text": "Some conditions go back to the start values. Camera, render distance, selected color and tool.",
+      "owner": "save"
+    },
+    {
+      "id": "SAV-04",
+      "kind": "feature",
+      "group": "Save and start",
+      "title": "New world",
+      "text": "Delete the save file to start a new world.",
+      "owner": "save"
+    },
+    {
+      "id": "NON-01",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No survival or combat",
+      "text": "No health, hunger, inventory, crafting, tool levels, mining speed, animals or enemies.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-02",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No weather, no day and night",
+      "text": "The conditions in the world do not change.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-03",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No gravity on bricks",
+      "text": "No structural check. Bricks stay in position, also on one stud.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-04",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No undo or redo",
+      "text": "You can only cancel a drag before you release the button.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-05",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No eyedropper",
+      "text": "You cannot copy the type or the color from a brick in the world.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-06",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No copy or mirror",
+      "text": "No copy, clone, duplicate or mirror tool.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-07",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No movement of placed bricks",
+      "text": "To turn or move a placed brick, delete it and place a new one. Objects can move with remote control.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-08",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No grouping in the world",
+      "text": "You cannot make an object from bricks that are already in the world. Only the studio makes objects.",
+      "owner": "qa"
+    },
+    {
+      "id": "NON-09",
+      "kind": "feature",
+      "group": "Features left out",
+      "title": "No search in the brick picker",
+      "text": "No categories, search box or tags. Image grid only.",
+      "owner": "qa"
+    },
+    {
+      "id": "C-01",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "A brick that hangs must not be upside-down",
+      "text": "A brick hangs with its studs up. Point at the underside of an overhang and click. You do not turn the brick.",
+      "owner": "snap",
+      "features": [
+        "SNP-04",
+        "SNP-08",
+        "PRT-06"
+      ],
+      "changes": [
+        "SNP-04"
+      ]
+    },
+    {
+      "id": "C-02",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "“Each brick must connect” is not always true",
+      "text": "The rule applies only when you place a brick. After that, each brick stays where it is, also in the air.",
+      "owner": "snap",
+      "features": [
+        "PRT-04",
+        "OBJ-09",
+        "REM-08",
+        "NON-03"
+      ],
+      "changes": [
+        "PRT-04"
+      ]
+    },
+    {
+      "id": "C-03",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "Bricks on a spawned object",
+      "text": "Point at an object and the ghost turns to the angle of the object. The brick snaps on, joins the object and moves with it. The 90° steps are then relative to the object. Terrain blocks do not attach to objects.",
+      "owner": "snap",
+      "features": [
+        "REM-08",
+        "PRT-05",
+        "PRT-06",
+        "SNP-01",
+        "SNP-02",
+        "OBJ-10",
+        "OBJ-11"
+      ],
+      "changes": [
+        "SNP-01"
+      ]
+    },
+    {
+      "id": "C-05",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "Two skies, but nothing selects the sky",
+      "text": "The world has the blue sky by default. A setting changes it to the night sky. The studio has the star sky, dark and calm.",
+      "owner": "render",
+      "features": [
+        "VIS-05",
+        "OBJ-02",
+        "NON-02"
+      ],
+      "decision": "Dennis changed this solution: the blue sky is the default, and the player can change to the night sky."
+    },
+    {
+      "id": "C-06",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "A red crosshair has two meanings",
+      "text": "Each tool has its own shape. Terrain: plus. Brick: square. Paint: filled drop in the selected color with a white edge. Delete: red X. A red ghost always gives its reason: “Blocked” or “No connection”.",
+      "owner": "ui",
+      "features": [
+        "PRT-08",
+        "COL-04",
+        "PRT-02",
+        "PRT-03",
+        "NON-04"
+      ]
+    },
+    {
+      "id": "C-07",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "Yaw and pitch cannot show all directions",
+      "text": "The panel shows yaw, pitch and roll. The ghost shows the true direction, so you do not need the numbers.",
+      "owner": "ui",
+      "features": [
+        "PRT-06",
+        "UI-07"
+      ]
+    },
+    {
+      "id": "C-08",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "Brightness variation is always on and also off",
+      "text": "Only the setting UI-05 controls it. The usual look has no variation.",
+      "owner": "render",
+      "features": [
+        "VIS-01",
+        "UI-05"
+      ],
+      "changes": [
+        "VIS-01"
+      ]
+    },
+    {
+      "id": "C-09",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "Deleted blocks disappear and also show as red",
+      "text": "The blocks disappear, and a thin red box shows the area.",
+      "owner": "terrain",
+      "features": [
+        "TER-05",
+        "TER-09"
+      ],
+      "changes": [
+        "TER-09"
+      ]
+    },
+    {
+      "id": "C-10",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "Three texts describe the drag cancel in different ways",
+      "text": "One rule for the two drags: the other mouse button cancels. Esc and Alt+Tab also cancel, but they free the mouse.",
+      "owner": "terrain",
+      "features": [
+        "TER-06",
+        "TER-07",
+        "CAM-08",
+        "NON-04"
+      ]
+    },
+    {
+      "id": "C-11",
+      "kind": "solution",
+      "group": "Solutions for conflicts",
+      "title": "The studio hides the panel that shows brick data",
+      "text": "The studio panel also shows the held brick, its rotation and the snap distance.",
+      "owner": "studio",
+      "features": [
+        "UI-01",
+        "UI-07",
+        "OBJ-04",
+        "OBJ-07",
+        "SNP-10"
+      ]
+    },
+    {
+      "id": "G-01",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "The official LDraw library has no connection data",
+      "text": "The build step (B-01) joins the two libraries. It stops with a clear message if a brick has no connection data. A test of 18 bricks from most families found data for each one.",
+      "owner": "pack",
+      "features": [
+        "CAT-01",
+        "CAT-02",
+        "CAT-03",
+        "GEN-02"
+      ]
+    },
+    {
+      "id": "G-02",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Terrain that goes into bricks",
+      "text": "Terrain never goes into a brick. A fill goes around your bricks, and the preview shows this. Objects do not stop terrain, because they go through everything.",
+      "owner": "terrain",
+      "features": [
+        "TER-02",
+        "TER-04",
+        "PRT-03"
+      ]
+    },
+    {
+      "id": "G-03",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Terrain blocks on bricks that are off the grid",
+      "text": "The block goes into the nearest free grid cell on the side that you point at. A thin outline shows this cell before you click. A small gap is permitted.",
+      "owner": "terrain",
+      "features": [
+        "TER-02",
+        "WLD-01",
+        "SNP-03",
+        "CAT-03"
+      ]
+    },
+    {
+      "id": "G-04",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "An object has no front",
+      "text": "The studio floor shows a light stud grid with an arrow for the front. A button in the panel turns the arrow by 90°. The object turns around its center. The pitch limit is the same as for the camera.",
+      "owner": "studio",
+      "features": [
+        "REM-05",
+        "REM-06",
+        "OBJ-03",
+        "OBJ-04"
+      ],
+      "changes": [
+        "OBJ-03"
+      ]
+    },
+    {
+      "id": "G-05",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "What occurs at the spawn position",
+      "text": "The object appears in front of you, at a distance where you see all of it. It is level, on the stud grid, and its nose points away from you. If something is in the way, it appears higher. The crosshair is on it, so J works immediately.",
+      "owner": "studio",
+      "features": [
+        "OBJ-09",
+        "REM-01"
+      ],
+      "changes": [
+        "OBJ-09"
+      ]
+    },
+    {
+      "id": "G-06",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "The world seed is not in the save list",
+      "text": "A new world gets a random seed. The save file keeps it.",
+      "owner": "save",
+      "features": [
+        "SAV-02",
+        "SAV-04",
+        "WLD-02"
+      ]
+    },
+    {
+      "id": "G-07",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Exit and data loss",
+      "text": "The game saves a short time after each change (B-06) and keeps the last good copy. You close the tab to stop. This also keeps an open studio build and the position of a flying object.",
+      "owner": "save",
+      "features": [
+        "SAV-01",
+        "CAM-07",
+        "UI-01"
+      ]
+    },
+    {
+      "id": "G-08",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "How modes replace each other",
+      "text": "One tool is active at a time: Terrain, Brick, Paint or Delete. Its key starts it from everywhere. P or R again goes back to the last tool. T again sets tile mode. The right button does nothing in paint mode.",
+      "owner": "foundation",
+      "features": [
+        "TER-01",
+        "PRT-01",
+        "PRT-08",
+        "COL-04"
+      ]
+    },
+    {
+      "id": "G-09",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Two Esc pushes delete the studio build",
+      "text": "O leaves the studio, but the build stays there. O opens it again, also after a restart. Esc two times also leaves. Only a Discard button empties the studio. You must hold it for one second.",
+      "owner": "studio",
+      "features": [
+        "OBJ-08",
+        "NON-04",
+        "CAM-08",
+        "SAV-02"
+      ],
+      "changes": [
+        "OBJ-08"
+      ]
+    },
+    {
+      "id": "G-10",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "A studio deletion can cut the build into groups",
+      "text": "Separate groups are permitted. They continue to move as one object. An empty studio starts again with a free first brick.",
+      "owner": "studio",
+      "features": [
+        "OBJ-06",
+        "OBJ-07",
+        "OBJ-05"
+      ]
+    },
+    {
+      "id": "G-11",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Drag limits do not agree in size",
+      "text": "The box stops at the limit. A label at the crosshair shows the size and the number of blocks, for example “20 × 14 × 3, 840 blocks”. It becomes yellow at the limit.",
+      "owner": "terrain",
+      "features": [
+        "TER-03",
+        "TER-08",
+        "TER-10"
+      ]
+    },
+    {
+      "id": "G-12",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "A drag on a wall",
+      "text": "The rectangle lies on the surface where you start. Shift pulls the box out of the surface or pushes it in. On the ground this is up and down, as in the file.",
+      "owner": "terrain",
+      "features": [
+        "TER-04",
+        "TER-05",
+        "TER-08"
+      ],
+      "changes": [
+        "TER-08"
+      ]
+    },
+    {
+      "id": "G-13",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Reach of the other tools",
+      "text": "All tools that point at something reach 140 studs, or to the edge of the visible world if that is nearer. The crosshair becomes pale when the target is too far away. Manual snap stays at 64 studs.",
+      "owner": "bricktools",
+      "features": [
+        "SNP-09",
+        "SNP-10",
+        "COL-05",
+        "PRT-07",
+        "PRT-08",
+        "REM-01",
+        "TER-03"
+      ]
+    },
+    {
+      "id": "G-14",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Round 2×2 brick near two or three studs",
+      "text": "The brick centers on a stud only if no other stud touches its sides. In all other cases it uses its corner sockets, on as many studs as there are. The ghost shows the result.",
+      "owner": "snap",
+      "features": [
+        "SNP-06"
+      ]
+    },
+    {
+      "id": "G-15",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Mouse condition after a picker closes",
+      "text": "The game captures the mouse again when the picker closes. If the browser refuses, the text “Click to continue” shows.",
+      "owner": "ui",
+      "features": [
+        "UI-08",
+        "CAM-05",
+        "CAT-05",
+        "COL-03"
+      ]
+    },
+    {
+      "id": "G-16",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Render distance and the edge of the world",
+      "text": "The unit is a chunk of 32 × 32 studs. The slider shows both: “8 chunks, 256 studs”. Only the last chunk fades softly into the sky. There is no other fog.",
+      "owner": "render",
+      "features": [
+        "UI-03",
+        "VIS-08",
+        "VIS-07"
+      ],
+      "changes": [
+        "VIS-08"
+      ]
+    },
+    {
+      "id": "G-17",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Limits for the camera, bricks and objects",
+      "text": "You can place bricks from the bottom to the top of the world. The camera and objects stop softly 100 plates above and below it.",
+      "owner": "ui",
+      "features": [
+        "WLD-03",
+        "CAM-02",
+        "REM-08"
+      ]
+    },
+    {
+      "id": "G-18",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "The brick list",
+      "text": "80 bricks: basic bricks 12, plates 12, slopes 10, round bricks and cones 8, panels 5, arches 4, windshields, wings and dishes 8, printed tiles 6, jumper plates 2, headlight and side-stud bricks 5, jet-engine plates 2, decorative 6. The grid has this order, from small to large. A top row shows the last 8 bricks that you used.",
+      "owner": "pack",
+      "features": [
+        "CAT-03",
+        "CAT-05",
+        "NON-09"
+      ]
+    },
+    {
+      "id": "G-19",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Exact colors",
+      "text": "Each color uses an LDraw code (see the samples). Generated terrain has layers: Grass green on top, then Brown, then Gray, then Dark Gray. Deep down there are rare spots of Trans Neon Orange.",
+      "owner": "terrain",
+      "features": [
+        "COL-01",
+        "WLD-02"
+      ]
+    },
+    {
+      "id": "G-20",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Scenery rules",
+      "text": "Scenery is a usual brick: you can snap to it, paint it and delete it. There is approximately one item for each 20 × 20 studs, in small groups. The start area has none.",
+      "owner": "terrain",
+      "features": [
+        "WLD-04",
+        "SNP-02"
+      ]
+    },
+    {
+      "id": "G-21",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "“Invisible blockers”",
+      "text": "The term goes away. There are no invisible things in the world.",
+      "owner": "qa",
+      "features": [
+        "PRT-08"
+      ],
+      "changes": [
+        "PRT-08"
+      ]
+    },
+    {
+      "id": "G-22",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Performance targets",
+      "text": "60 FPS at 1080p, render distance 8 and 5,000 bricks, on a mid-range PC in a current browser. If the game becomes slow, it first makes distant studs simpler.",
+      "owner": "qa",
+      "features": [
+        "GEN-01",
+        "GEN-02",
+        "VIS-07"
+      ]
+    },
+    {
+      "id": "G-23",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Camera speed",
+      "text": "20 studs per second, with a short soft start and stop. Push W two times and hold it for 80 studs per second. This also works for objects.",
+      "owner": "ui",
+      "features": [
+        "CAM-01",
+        "REM-06",
+        "REM-07"
+      ]
+    },
+    {
+      "id": "G-24",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Settings after a restart",
+      "text": "The game keeps all settings, also render distance, tool, color and brick. A new world does not reset them. Only full screen starts off, because a browser needs a click for it.",
+      "owner": "save",
+      "features": [
+        "SAV-03",
+        "UI-03",
+        "UI-04",
+        "UI-05",
+        "WLD-07",
+        "CAM-07"
+      ],
+      "changes": [
+        "SAV-03"
+      ]
+    },
+    {
+      "id": "G-25",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "Subjects that the file does not mention",
+      "text": "Add: a click when a brick snaps, a pop for a deletion, sounds for terrain, paint and flight, a volume slider, a mouse sensitivity slider and a credits page. Leave out: music, gamepad, key changes and a screenshot key.",
+      "owner": "sound",
+      "features": [
+        "GEN-02",
+        "CAT-01",
+        "UI-01",
+        "PRT-02"
+      ]
+    },
+    {
+      "id": "G-26",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "You cannot delete a full object",
+      "text": "Hold Delete or Backspace for one second during remote control. The object goes away and the camera returns.",
+      "owner": "studio",
+      "features": [
+        "OBJ-11",
+        "REM-04",
+        "REM-09"
+      ]
+    },
+    {
+      "id": "G-27",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "You cannot park an object straight",
+      "text": "G during remote control parks the object: level, turned to the nearest 90° and on the stud grid. If something is in the way, it goes higher.",
+      "owner": "studio",
+      "features": [
+        "REM-04",
+        "REM-05",
+        "REM-08"
+      ]
+    },
+    {
+      "id": "G-28",
+      "kind": "solution",
+      "group": "Solutions for gaps",
+      "title": "You cannot find your building again",
+      "text": "The game saves the camera position. H brings you to the start point of the world.",
+      "owner": "ui",
+      "features": [
+        "SAV-03",
+        "CAM-01",
+        "WLD-02"
+      ],
+      "changes": [
+        "SAV-03"
+      ]
+    },
+    {
+      "id": "B-01",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "The LDraw library is too large and too scattered for a web page",
+      "text": "A build step on the developer PC or on GitHub reads LDraw one time and makes one small brick pack for the 80 bricks: shapes, simple shapes for far away, connections, images and names. The page loads only this pack. The body color stays open, so all 11 colors use the same shape.",
+      "owner": "pack",
+      "features": [
+        "CAT-01",
+        "CAT-02",
+        "CAT-03",
+        "CAT-05",
+        "GEN-02"
+      ],
+      "changes": [
+        "CAT-01",
+        "GEN-02"
+      ]
+    },
+    {
+      "id": "B-02",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "Licenses of the brick pack",
+      "text": "The connections are a separate file in the pack, under CC BY-SA 4.0. The credits page gives the authors, the licenses and the note that the data was changed. Examine the license texts before the release.",
+      "owner": "pack",
+      "features": [
+        "CAT-01",
+        "CAT-04"
+      ]
+    },
+    {
+      "id": "B-03",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "Ctrl is dangerous in a browser",
+      "text": "Shift flies down. The game never uses Ctrl or Alt. During a terrain drag, Shift sets the box as before.",
+      "owner": "ui",
+      "features": [
+        "CAM-01",
+        "REM-06",
+        "TER-08"
+      ],
+      "changes": [
+        "CAM-01",
+        "REM-06"
+      ]
+    },
+    {
+      "id": "B-04",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "The browser controls Esc",
+      "text": "You do not need Esc for usual work. Pickers close with their own key, the other mouse button cancels a drag, J stops remote control and O leaves the studio. If you push Esc, the game cancels the drag, frees the mouse and shows “Click to continue”.",
+      "owner": "ui",
+      "features": [
+        "CAM-05",
+        "CAM-08",
+        "TER-06",
+        "OBJ-08",
+        "REM-09",
+        "UI-08"
+      ],
+      "changes": [
+        "CAM-08"
+      ]
+    },
+    {
+      "id": "B-05",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "Full screen",
+      "text": "The panel has a full-screen button. F11 also works, but the browser does it.",
+      "owner": "ui",
+      "features": [
+        "CAM-07",
+        "UI-01"
+      ],
+      "changes": [
+        "CAM-07"
+      ]
+    },
+    {
+      "id": "B-06",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "A page has no game folder and no safe exit",
+      "text": "The game saves in the browser, approximately 2 seconds after each change. It asks the browser to keep the data. The panel has three buttons: Download world, Open world and New world. The download is one file, save.bin. If the game is open in two tabs, only the first tab can build.",
+      "owner": "save",
+      "features": [
+        "SAV-01",
+        "SAV-02",
+        "SAV-03",
+        "SAV-04",
+        "UI-01"
+      ],
+      "changes": [
+        "SAV-01",
+        "SAV-04"
+      ]
+    },
+    {
+      "id": "B-07",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "Graphics in the browser",
+      "text": "The game uses WebGPU if it is there and WebGL 2 if not. The look is the same. Equal bricks are drawn together, and terrain is made in the background so that the view does not stop. An engine such as three.js can do the two types.",
+      "owner": "render",
+      "features": [
+        "VIS-01",
+        "VIS-02",
+        "VIS-03",
+        "VIS-07",
+        "WLD-02"
+      ],
+      "decision": "Does not apply after the change of GEN-01: the game draws with WebGL 2 only. The other sentences stay."
+    },
+    {
+      "id": "B-08",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "Keys on other keyboards",
+      "text": "The game uses the position of the key, not its letter. On a German keyboard, the snap distance is on Ü and +. The help shows the correct letters where the browser gives them.",
+      "owner": "ui",
+      "features": [
+        "CAM-01",
+        "SNP-10",
+        "UI-06"
+      ]
+    },
+    {
+      "id": "B-09",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "The first start",
+      "text": "The start screen shows the world while it loads, with the text “Click to play”. This click starts the sound and captures the mouse. After the first visit, the game also starts without a network, and you can install it as an app.",
+      "owner": "sound",
+      "features": [
+        "CAM-05",
+        "GEN-02"
+      ]
+    },
+    {
+      "id": "B-10",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "The mouse belongs to the browser too",
+      "text": "In the game area, all these actions go only to the game. Test the right drag with Shift in Firefox first, because Firefox can open its menu there.",
+      "owner": "ui",
+      "features": [
+        "TER-05",
+        "TER-08",
+        "SNP-10",
+        "SNP-11"
+      ]
+    },
+    {
+      "id": "B-11",
+      "kind": "solution",
+      "group": "Solutions for the browser",
+      "title": "Where the game runs",
+      "text": "The game is a web page for current versions of Chrome, Edge, Firefox and Safari on a computer. It needs no server program and no account, so a simple web host such as GitHub Pages is sufficient. Phones and tablets show a note that a mouse and a keyboard are necessary.",
+      "owner": "foundation",
+      "features": [
+        "GEN-01",
+        "GEN-02"
+      ],
+      "changes": [
+        "GEN-01"
+      ]
+    }
+  ]
+}
