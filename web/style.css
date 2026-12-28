@@ -23,6 +23,13 @@ body {
   pointer-events: none;
 }
 
+#loading {
+  position: fixed;
+  inset: 50% 0 auto;
+  margin: 0;
+  text-align: center;
+}
+
 #fatal {
   position: fixed;
   inset: 10% 10% auto;

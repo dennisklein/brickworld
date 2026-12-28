@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Fly through a block world and build on it with real LDraw bricks." />
     <title>Brickgame</title>
+    <meta name="theme-color" content="#101418" />
     <link data-trunk rel="css" href="style.css" />
     <!-- wasm-opt needs the names of the WebAssembly features that Rust uses. -->
     <link
@@ -21,6 +22,8 @@
     <!-- The ids are constants in crates/core/src/ui.rs. -->
     <canvas id="game"></canvas>
     <div id="ui"></div>
+    <!-- The start screen replaces this text when the program runs. -->
+    <p id="loading">Brickgame loads.</p>
     <pre id="fatal" role="alert" hidden></pre>
     <noscript>Brickgame needs JavaScript and WebAssembly.</noscript>
   </body>
