@@ -1,0 +1,2 @@
+# The files have a checksum. Git must not change their line ends.
+web/pack/** -text
