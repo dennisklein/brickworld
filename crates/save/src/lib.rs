@@ -7,6 +7,12 @@
 use brick_core::null::NullSave;
 use brick_core::save::SaveService;
 
+#[allow(dead_code)]
+mod format;
+
+#[cfg(test)]
+mod testing;
+
 /// Makes the save service.
 ///
 /// STUB: a service that stores nothing and loads nothing.
