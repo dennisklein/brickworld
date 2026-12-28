@@ -1,3 +1,104 @@
 {
-  "items": {}
+  "items": {
+    "SNP-01": {
+      "status": "done",
+      "note": "Positions are integers. A stud and a socket connect only at exactly the same position, so there is no gap. The engine uses only the direction of the request. Test: all 24 directions."
+    },
+    "SNP-02": {
+      "status": "done",
+      "note": "Sockets go on studs of terrain and of bricks. A tile has no stud. A covered stud has a body on it, and the collision test refuses the pose."
+    },
+    "SNP-03": {
+      "status": "done",
+      "note": "A connector has one of 6 directions. A tilted brick goes on a side stud, and a side stud goes into a socket on the side. A side stud that would go into a wall blocks the pose."
+    },
+    "SNP-04": {
+      "status": "done",
+      "note": "Changed by C-01: the studs of the brick go into the sockets below terrain or below a brick, and the brick stays upright."
+    },
+    "SNP-05": {
+      "status": "done",
+      "note": "A tube connects when 4 studs are at the corners of the square around it. The studs can be from different bricks or from terrain. Also the reverse: 4 studs of a hanging brick around a tube."
+    },
+    "SNP-06": {
+      "status": "done",
+      "note": "The rule is the same for each brick with a socket in its center. The tests use the fixture brick 2 x 2, which has the connectors of the round 2 x 2 brick. See G-14."
+    },
+    "SNP-07": {
+      "status": "done",
+      "note": "One stud holds a brick. Automatic snap near the outer studs lets the brick hang over by half its length. Manual snap gives each overhang. See the deviations."
+    },
+    "SNP-08": {
+      "status": "done",
+      "note": "Test: for each of the 24 directions, a brick goes on the studs and below the sockets of a brick with that direction."
+    },
+    "SNP-09": {
+      "status": "done",
+      "note": "The middle of the brick goes to the crosshair, on the outer side of the surface. Among poses that are almost equally near, the pose with more contacts wins. The pose of the frame before stays while it is almost as near as the nearest pose."
+    },
+    "SNP-10": {
+      "status": "partial",
+      "note": "The engine part is done: SnapMode::Manual selects the connection nearest to the point at the distance on the ray, also with the sky behind it, in the world, on objects and in the studio. The Brick tool sends the wheel and the keys to GameState::step_snap, and the panel shows the distance."
+    },
+    "C-01": {
+      "status": "done",
+      "note": "A ray that hits an underside gives a pose below it, with the direction of the request. The engine never turns the brick."
+    },
+    "C-02": {
+      "status": "done",
+      "note": "The engine examines connections only in solve. A deletion never changes other bricks. A brick in the air is a connection as before."
+    },
+    "C-03": {
+      "status": "partial",
+      "note": "The engine part is done: a ray that hits a brick of an object gives a pose in the frame of that object, at any angle, and the direction of the request is relative to the object. Such a brick collides only with the bricks of its object. The Brick tool draws the ghost with the pose of the object and adds the brick with Frame::Object."
+    },
+    "G-14": {
+      "status": "done",
+      "note": "A stud that goes into a body without a socket or a tube for it blocks the pose. Thus the center socket is free only on a stud that stands alone, and the brick uses its corner sockets in all other cases."
+    },
+    "PRT-03": {
+      "status": "partial",
+      "note": "SnapStatus::Blocked for a brick or terrain in the way, with the pose where the ghost shows."
+    },
+    "PRT-04": {
+      "status": "partial",
+      "note": "SnapStatus::NoConnection when no pose near the aim has a contact."
+    },
+    "PRT-07": {
+      "status": "partial",
+      "note": "SnapEngine::raycast gives the brick below the crosshair: bodies and studs, in the world, on objects and in the studio."
+    },
+    "OBJ-05": {
+      "status": "partial",
+      "note": "In an empty studio, solve gives the status Ok: on the floor on its stud grid, or at the manual distance."
+    },
+    "OBJ-06": {
+      "status": "partial",
+      "note": "In the studio, a pose needs a contact with the build and collides only with the build. The floor is not a limit for these bricks, so the player can build down from the first brick."
+    },
+    "G-02": {
+      "status": "partial",
+      "note": "SnapEngine::box_hits_brick is true for bodies of bricks of the world frame. Objects do not count."
+    },
+    "G-10": {
+      "status": "partial",
+      "note": "The engine reads the studio again after each deletion: an empty studio gives a free first brick."
+    },
+    "G-13": {
+      "status": "partial",
+      "note": "Automatic snap reaches 140 studs and gives OutOfReach for a surface behind that. The engine does not know the render distance: the Brick tool compares with Game::reach."
+    },
+    "G-17": {
+      "status": "partial",
+      "note": "A pose with a body below the bottom or above the top of the world is blocked."
+    },
+    "G-20": {
+      "status": "partial",
+      "note": "Scenery is in the index as each other brick: a ray hits it and bricks snap to it."
+    },
+    "G-22": {
+      "status": "partial",
+      "note": "With 5,000 bricks, one frame of the Brick tool (solve and raycast) takes 0.15 ms in a release build. The index of 5,000 bricks takes 15 ms one time."
+    }
+  }
 }

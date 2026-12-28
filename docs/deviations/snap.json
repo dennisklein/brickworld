@@ -1,0 +1,57 @@
+{
+  "deviations": [
+    {
+      "ids": [
+        "SNP-09"
+      ],
+      "what": "\"Prefers connections with many studs\" applies only among poses that are almost equally near to the crosshair (6 LDU, less than a third of a stud).",
+      "why": "A stronger rule pulls each brick to the pose with the full overlap. Then the player cannot build a wall in which each brick covers half of two bricks below it."
+    },
+    {
+      "ids": [
+        "SNP-07"
+      ],
+      "what": "With automatic snap, a long brick hangs over by half its length at most. An overhang where only the last studs hold the brick needs manual snap.",
+      "why": "Automatic snap puts the middle of the brick at the crosshair. Past the edge of the support, the crosshair is on a different surface."
+    },
+    {
+      "ids": [
+        "SNP-09",
+        "SNP-10"
+      ],
+      "what": "The search is limited: the middle of the brick is not farther than 2.5 studs from the aim point. If no connection is that near, the ghost is red with \"No connection\".",
+      "why": "A ghost that jumps to a far connection is not where the player looks. The limit also keeps the search fast."
+    },
+    {
+      "ids": [
+        "SNP-09"
+      ],
+      "what": "With automatic snap the brick stays on the outer side of the surface that the crosshair is on. It does not go through a thin roof to hang below it when the top is blocked.",
+      "why": "The player points at one side of a thing. A pose on its other side is a surprise."
+    },
+    {
+      "ids": [
+        "SNP-09",
+        "WLD-01"
+      ],
+      "what": "A ray that hits the side of the top block of a terrain column counts as a hit on the top of that block, if the camera is above that top.",
+      "why": "A hill is a stair with steps of 1 plate. A ray hits the sides of the steps as often as their tops, and the ghost would jump at each step."
+    },
+    {
+      "ids": [
+        "PRT-07",
+        "COL-05",
+        "REM-01"
+      ],
+      "what": "A ray hits the collision boxes and the studs of a brick, not its triangles.",
+      "why": "The boxes are fast and they are the same shape that blocks other bricks. For a slope or a round brick the hit point can be some LDU off the drawn surface."
+    },
+    {
+      "ids": [
+        "SNP-05"
+      ],
+      "what": "A row of studs between the tubes of a brick 2 x N (the brick half a stud off) is not a connection.",
+      "why": "The contract has three connector kinds: stud, socket and tube between four studs. The feature list does not ask for more."
+    }
+  ]
+}
