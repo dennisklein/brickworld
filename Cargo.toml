@@ -1,6 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "tools/*", "xtask"]
+members = ["crates/*", "tools/*", "xtask", "e2e"]
+# `cargo test` with no package runs on these: all except the browser tests in e2e/,
+# which need the built page and a browser.
+default-members = ["crates/*", "tools/*", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
