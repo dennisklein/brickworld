@@ -1,7 +1,8 @@
-//! The start screen, the sound and the credits page.
+//! The start screen, the sound, the credits page and the start without a network.
 
 use e2e::{Page, START_SECONDS, dist, serve};
 use serde_json::json;
+use std::path::{Path, PathBuf};
 
 const PLAY: &str = "#start .start-play";
 
@@ -96,4 +97,69 @@ fn b_11_a_phone_gets_a_note_and_no_play_button() {
     page.wait_for_game();
     page.wait_for(&visible("#start .start-phone"), 10);
     assert_eq!(page.eval(&visible(PLAY)), json!(false));
+}
+
+/// A copy of the built page that the test can change.
+struct Site(PathBuf);
+
+impl Site {
+    fn new() -> Self {
+        let folder = std::env::temp_dir().join(format!("brickgame-site-{}", std::process::id()));
+        copy(&dist(), &folder);
+        Self(folder)
+    }
+}
+
+impl Drop for Site {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap().flatten() {
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+/// Loads the page again and waits for the game.
+fn reload(page: &mut Page) {
+    page.eval("window.old = true");
+    page.call("Page.reload", json!({}));
+    page.wait_for("!window.old && document.body", START_SECONDS);
+    page.wait_for_game();
+}
+
+#[test]
+fn b_09_the_game_starts_again_without_a_network_and_a_reload_gives_a_new_version() {
+    let site = Site::new();
+    let mut page = Page::open(&serve(site.0.clone()));
+    page.wait_for_game();
+    // The worker has the page when it has all files.
+    page.wait_for("navigator.serviceWorker.controller", START_SECONDS);
+
+    // The server has a new page: a reload must show it and not the stored one.
+    let index = site.0.join("index.html");
+    let html = std::fs::read_to_string(&index).unwrap();
+    std::fs::write(&index, html.replace("<body>", "<body data-new>")).unwrap();
+    reload(&mut page);
+    assert_eq!(page.eval("document.body.dataset.new"), json!(""));
+
+    // Only the page is missing: the stored page must not get the new brick pack.
+    std::fs::remove_file(&index).unwrap();
+    std::fs::write(site.0.join("pack/pack.json"), "{}").unwrap();
+    reload(&mut page);
+    let stored = page.eval("document.body.dataset.new === undefined");
+    assert_eq!(stored, json!(true), "the worker answers with its own page");
+
+    // The server has no file: the stored files start the game.
+    std::fs::remove_dir_all(&site.0).unwrap();
+    reload(&mut page);
+    assert_eq!(page.root_attribute("data-pack-bricks").as_deref(), Some("80"));
 }

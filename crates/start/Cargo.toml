@@ -21,8 +21,11 @@ web-sys = { workspace = true, features = [
   "HtmlDialogElement",
   "HtmlElement",
   "MediaQueryList",
+  "Navigator",
   "Node",
+  "ServiceWorkerContainer",
   "Window",
+  "console",
 ] }
 
 [dev-dependencies]

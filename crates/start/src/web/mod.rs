@@ -2,6 +2,7 @@
 
 mod credits_page;
 mod dom;
+mod offline;
 
 use crate::progress::WorldProgress;
 use brick_core::game::{Feature, Game, StartScreen};
@@ -83,6 +84,7 @@ impl StartScreen for WebStart {
             let open = clicks.credits.clone();
             button("ui-button", "Credits", &links, move || open.set(true));
         }
+        offline::start();
 
         let window = web_sys::window();
         let touch_only = window.and_then(|w| w.match_media(TOUCH_ONLY_QUERY).ok().flatten());
