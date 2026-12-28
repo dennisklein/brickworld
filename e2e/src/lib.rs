@@ -11,6 +11,8 @@
 //! also press keys (`Input.dispatchKeyEvent`), move the mouse and take screenshots
 //! (`Page.captureScreenshot`).
 
+pub mod worlds;
+
 use serde_json::{Value, json};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
