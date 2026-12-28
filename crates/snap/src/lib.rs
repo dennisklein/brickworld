@@ -14,8 +14,9 @@
 //!   with its studs up (C-01), and the player tilts a brick for a side stud (SNP-03).
 //! - A pose is valid when it has one or more contacts, when the body of the brick does
 //!   not go into a brick or into terrain, and when no stud goes into a body that has
-//!   no socket or tube for it. The last rule keeps a brick off studs that are below
-//!   its walls, which gives G-14.
+//!   no place for it. A stud has a place in a socket, next to a tube, and in the
+//!   hollow side of a brick: on the grid of its sockets and one stud or more from
+//!   each of them. Nearer than that it is below a wall, which gives G-14.
 //! - Each frame is separate: a brick of the world collides with world bricks and
 //!   terrain, a brick of an object only with the bricks of that object (C-03), and a
 //!   brick of the studio only with the build (OBJ-06).

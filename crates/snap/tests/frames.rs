@@ -219,6 +219,29 @@ fn a_ray_gives_the_brick_the_point_the_normal_and_the_distance() {
 }
 
 #[test]
+fn prt_07_a_ray_in_the_plane_between_two_bricks_hits_the_wall() {
+    // The planes x = 0 and x = 40. The first one is also a border of the index.
+    for plane in [0, 40] {
+        let mut bench = Bench::new();
+        let left = bench.put_world("brick-2x2", v(plane - 20, GROUND + BRICK, 0));
+        let right = bench.put_world("brick-2x2", v(plane + 20, GROUND + BRICK, 0));
+        // The player looks along -Z and moves the mouse only up and down, so the
+        // ray has no X component.
+        let x = f64::from(plane);
+        let level = f64::from(GROUND + 12);
+        let ray = ray(DVec3::new(x, level + 60.0, 300.0), DVec3::new(x, level, 20.0));
+        assert_eq!(ray.dir.x, 0.0);
+        let hit = bench.raycast(&ray, 2800.0, SnapSpace::World).expect("no gap in the wall");
+        assert!(hit.brick == left || hit.brick == right);
+        assert_eq!(hit.normal, DVec3::Z);
+        assert!((hit.point - DVec3::new(x, level, 20.0)).length() < 1e-6);
+        // The ghost goes in front of the wall, not behind it.
+        let result = bench.auto("brick-1x1", ray);
+        assert_eq!((result.status, result.pose.pos.z), (Ok, 30));
+    }
+}
+
+#[test]
 fn c_02_a_brick_stays_when_its_support_goes_away() {
     let mut bench = Bench::new();
     let lower = bench.auto("brick-2x2", down_to([3.0, GROUND as f64, 4.0]));
