@@ -26,7 +26,7 @@
     },
     "SNP-07": {
       "status": "done",
-      "note": "One stud holds a brick. Automatic snap near the outer studs lets the brick hang over by half its length. Manual snap gives each overhang. See the deviations."
+      "note": "One stud holds a brick. With automatic snap, a brick on a tower follows the crosshair past the edge until only its end studs hold it. Manual snap gives each overhang. See the deviations."
     },
     "SNP-08": {
       "status": "done",

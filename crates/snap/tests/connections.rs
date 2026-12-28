@@ -3,9 +3,10 @@
 mod common;
 
 use brick_core::colors::ColorId;
-use brick_core::glam::DVec3;
+use brick_core::glam::{DQuat, DVec3, IVec3};
 use brick_core::rot::Rot;
 use brick_core::snap::SnapStatus::{Blocked, NoConnection, Ok};
+use brick_core::snap::{SnapPose, SnapRequest};
 use brick_core::terrain::BlockValue;
 use brick_core::units::{BRICK, PLATE};
 use brick_core::world::Frame;
@@ -258,6 +259,119 @@ fn snp_07_a_long_brick_holds_on_its_end_studs() {
     let middle = pos.as_dvec3() - DVec3::Y * 12.0;
     let result = bench.manual("brick-2x4", Rot::IDENTITY, at_distance(middle, 9.0), 9.0);
     assert_eq!(brief(&result), (Ok, pos, 1));
+}
+
+/// Moves the crosshair in steps of 2 LDU along -X at the height `y`, as a player does,
+/// and returns each new position of the ghost with the x of the crosshair.
+fn slide(bench: &mut Bench, y: i32, from: i32, to: i32) -> Vec<(i32, IVec3)> {
+    let mut seen: Vec<(i32, IVec3)> = Vec::new();
+    let mut previous = None;
+    for x in (to..=from).rev().step_by(2) {
+        let ray = down_to([f64::from(x), f64::from(y), 0.0]);
+        let request = SnapRequest { previous, ..bench.request("brick-2x4", Rot::IDENTITY, ray) };
+        let result = bench.solve(&request);
+        assert_eq!(result.status, Ok, "crosshair at x = {x}");
+        if seen.last().is_none_or(|last| last.1 != result.pose.pos) {
+            seen.push((x, result.pose.pos));
+        }
+        previous = Some(result.pose);
+    }
+    seen
+}
+
+#[test]
+fn snp_07_automatic_snap_follows_the_crosshair_past_the_edge_of_a_tower() {
+    let mut bench = Bench::new();
+    for level in 1..=4 {
+        bench.put_world("brick-2x4", v(0, GROUND + level * BRICK, 0));
+    }
+    let top = GROUND + 4 * BRICK;
+    // From the middle of the tower to 9 studs past its edge at x = -40.
+    let seen = slide(&mut bench, top, 0, -220);
+    let positions: Vec<IVec3> = seen.iter().map(|step| step.1).collect();
+    let on_top = |x: i32| v(x, top + BRICK, 0);
+    // The brick goes out stud by stud. At x = -60 only its two end studs hold it.
+    assert_eq!(positions[..4], [on_top(0), on_top(-20), on_top(-40), on_top(-60)]);
+    // It stays there until the crosshair is 2.5 studs past its middle. Then it goes
+    // to the ground below the crosshair.
+    let (x, ground) = seen[4];
+    assert!((-114..=-108).contains(&x), "the brick left the tower at x = {x}");
+    assert_eq!(ground.y, GROUND + BRICK);
+    assert!(positions[4..].iter().all(|pos| pos.y == GROUND + BRICK));
+
+    // A crosshair that comes from a different place points at the ground: the ghost
+    // does not jump up to the tower.
+    let past = down_to([-70.0, f64::from(top), 0.0]);
+    assert_eq!(bench.auto("brick-2x4", past).pose.pos.y, GROUND + BRICK);
+    let on_ground =
+        SnapPose { frame: Frame::World, pos: v(-140, GROUND + BRICK, 0), rot: Rot::IDENTITY };
+    let request = SnapRequest {
+        previous: Some(on_ground),
+        ..bench.request("brick-2x4", Rot::IDENTITY, past)
+    };
+    assert_eq!(bench.solve(&request).pose.pos.y, GROUND + BRICK);
+}
+
+#[test]
+fn snp_07_c_03_past_the_edge_an_object_below_the_crosshair_wins() {
+    let mut bench = Bench::new();
+    for level in 1..=4 {
+        bench.put_world("brick-2x4", v(0, GROUND + level * BRICK, 0));
+    }
+    let top = GROUND + 4 * BRICK;
+    // An object of one brick is beside the tower, 3 brick heights below its top.
+    bench.put("brick-2x4", v(0, BRICK, 0), Rot::IDENTITY, Frame::Studio);
+    let beside = DVec3::new(-80.0, f64::from(GROUND), 0.0);
+    let object = bench.world.spawn_studio(beside, DQuat::IDENTITY).unwrap();
+    let on_tower = bench.auto("brick-2x4", down_to([0.0, f64::from(top), 0.0]));
+    assert_eq!(on_tower.pose.pos, v(0, top + BRICK, 0));
+    // The ray goes through the plane of the tower top and then hits the object. The
+    // player points at the object, so the brick goes there.
+    let request = SnapRequest {
+        previous: Some(on_tower.pose),
+        ..bench.request("brick-2x4", Rot::IDENTITY, down_to([-70.0, f64::from(top), 0.0]))
+    };
+    let result = bench.solve(&request);
+    assert_eq!((result.status, result.pose.frame), (Ok, Frame::Object(object.id)));
+}
+
+#[test]
+fn snp_07_past_the_edge_of_a_low_step_the_brick_goes_down_at_once() {
+    let mut bench = Bench::new();
+    bench.put_world("brick-2x4", v(0, GROUND + BRICK, 0));
+    let seen = slide(&mut bench, GROUND + BRICK, 0, -120);
+    let down = seen.iter().find(|step| step.1.y == GROUND + BRICK).expect("a pose on the ground");
+    // The edge is at x = -40. The pose on the ground is near, so it wins as soon as
+    // it is nearer to the crosshair than the pose on the step.
+    assert!((-56..=-40).contains(&down.0), "the brick went down at x = {}", down.0);
+}
+
+#[test]
+fn snp_07_a_brick_below_a_roof_follows_the_crosshair_past_its_edge() {
+    let mut bench = Bench::new();
+    // A roof high in the air. The player is below it and looks up.
+    let roof = bench.put_world("brick-2x4", v(0, GROUND + 12 * BRICK, 0));
+    let below = roof.pos.y - BRICK;
+    let eye = DVec3::new(20.0, f64::from(GROUND + 2 * BRICK), 30.0);
+    let mut previous = None;
+    let mut last = IVec3::ZERO;
+    for x in (-90..=0).rev().step_by(2) {
+        let request = SnapRequest {
+            previous,
+            ..bench.request(
+                "brick-2x4",
+                Rot::IDENTITY,
+                ray(eye, [f64::from(x), f64::from(below), 0.0]),
+            )
+        };
+        let result = bench.solve(&request);
+        if result.status != Ok {
+            break;
+        }
+        (previous, last) = (Some(result.pose), result.pose.pos);
+    }
+    // C-01: the brick hangs with its studs up. Its two end studs are in the roof.
+    assert_eq!(last, v(-60, below, 0));
 }
 
 #[test]
