@@ -23,7 +23,12 @@
   display: none;
 }
 
-/* The panel is opaque: the text "Click to play" of the UI is behind it. */
+/* The start panel has the button "Click to play". The same text of the UI is not
+   always behind the panel (in the studio it is lower), so it does not show. */
+#ui:has(#start) .ui-prompt {
+  display: none;
+}
+
 .start-panel {
   box-sizing: border-box;
   width: min(420px, calc(100% - 32px));
