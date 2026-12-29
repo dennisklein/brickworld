@@ -61,8 +61,18 @@ void main() {
     p.color = mix(p.color, u_ghost.rgb, 0.72);
     p.light = 1.0;
     float rim = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 2.0);
-    vec3 light = plastic(p, view) * 0.75 + u_ghost.rgb * (0.30 + 0.9 * max(rim, line));
-    float cover = u_ghost.a * mix(0.82, 1.0, max(rim, line));
+    // A bright line along the edges of the body, 2 pixels wide where the brick is large
+    // enough: a green ghost on green ground has almost no contrast without it. The
+    // line is not wider than a quarter of the smallest side and it has the color of
+    // the state, so a small ghost far away stays green or red.
+    vec3 to_side = min(v_local - u_body_min, u_body_max - v_local);
+    float to_edge = max(min(to_side.x, to_side.y), min(max(to_side.x, to_side.y), to_side.z));
+    vec3 size = u_body_max - u_body_min;
+    float width = min(max(1.1, 2.0 * pixel), 0.25 * min(size.x, min(size.y, size.z)));
+    float outline = 1.0 - smoothstep(0.5 * width, width, to_edge);
+    vec3 light = plastic(p, view) * 0.75 + u_ghost.rgb * (0.30 + 0.9 * max(rim, line))
+        + mix(u_ghost.rgb, vec3(1.0), 0.6) * 0.85 * outline;
+    float cover = u_ghost.a * mix(0.82, 1.0, max(max(rim, line), outline));
     o_color = vec4(light * cover, cover);
 #elif defined(GLASS)
     vec4 body = glass(p, view, v_color.a, round_edge);
