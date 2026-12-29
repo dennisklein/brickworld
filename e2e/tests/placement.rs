@@ -224,6 +224,73 @@ fn prt_03_a_long_brick_stops_at_a_wall_and_is_not_blocked() {
     }
 }
 
+/// PRT-06: the label of a tilted brick that names these keys. B-08: the label has the
+/// text on the keys of the keyboard of the player.
+fn tilt_hint(player: &Player, keys: &[Action]) -> String {
+    let keys: Vec<String> =
+        keys.iter().map(|key| player.game.input_source.key_label(*key)).collect();
+    format!("No connection. The brick is tilted: push {}", keys.join(" "))
+}
+
+#[test]
+fn prt_06_one_push_of_an_arrow_key_makes_each_ghost_red_and_the_label_tells_the_way_back() {
+    let aims = |player: &mut Player| -> Vec<Seen> {
+        let ground =
+            (0..10).map(|i| DVec3::new(70.0 + 11.0 * f64::from(i), f64::from(GROUND), 85.0));
+        let brick = DVec3::new(200.0, f64::from(GROUND + BRICK), 100.0);
+        let targets: Vec<DVec3> = ground.chain([brick]).collect();
+        targets.into_iter().map(|target| player.look_at(target, 20.0, -35.0, 14.0)).collect()
+    };
+    for id in ["3024", "3005", "3001", "3020", "3008"] {
+        for (tilt, back) in
+            [(Action::TiltForward, Action::TiltBack), (Action::TiltBack, Action::TiltForward)]
+        {
+            let mut player = Player::flat();
+            player.put("3001", v(200, GROUND + BRICK, 100), Rot::IDENTITY);
+            player.hold(id);
+            assert!(aims(&mut player).iter().all(Seen::green), "{id}");
+            // The player wants to move with the arrow keys. The brick tilts, and it
+            // connects in no place on the ground or on a brick.
+            player.action(tilt);
+            let hint = tilt_hint(&player, &[back]);
+            for seen in aims(&mut player) {
+                assert_eq!(seen.label.as_deref(), Some(hint.as_str()), "{id}");
+            }
+            // A turn after the tilt: the arrow key alone cannot put the brick upright.
+            player.action(Action::RotateLeft);
+            let hint = tilt_hint(&player, &[Action::RotateRight, back]);
+            assert_eq!(aims(&mut player)[0].label.as_deref(), Some(hint.as_str()), "{id}");
+            // The keys of the label are the way back.
+            player.action(Action::RotateRight);
+            player.action(back);
+            assert!(aims(&mut player).iter().all(Seen::green), "{id}");
+        }
+    }
+}
+
+#[test]
+fn prt_06_the_label_tells_the_tilt_only_where_the_upright_brick_connects() {
+    let mut player = Player::flat();
+    wall(&mut player, 8);
+    let eye = DVec3::new(80.0, f64::from(GROUND + 60), 260.0);
+    let face = DVec3::new(73.0, f64::from(GROUND + 4 * BRICK + 7), 20.0);
+    let sky = DVec3::new(80.0, f64::from(GROUND + 400), 20.0);
+    for id in ["3005", "3001", "3020"] {
+        player.hold(id);
+        player.look_from(eye, face);
+        let tilted = player.action(Action::TiltForward);
+        // The middle of the face of a high wall has no connection for the upright
+        // brick also (PRT-04), so the tilt is not the cause.
+        assert_eq!(tilted.label.as_deref(), Some("No connection"), "{id}");
+        let seen = player.look_from(eye, sky);
+        assert_ne!(seen.label.as_deref().map(|label| label.contains("tilted")), Some(true), "{id}");
+        let ground = player.look_from(eye, DVec3::new(83.0, f64::from(GROUND), 133.0));
+        let hint = tilt_hint(&player, &[Action::TiltBack]);
+        assert_eq!(ground.label.as_deref(), Some(hint.as_str()), "{id}");
+        player.action(Action::TiltBack);
+    }
+}
+
 #[test]
 fn prt_04_the_face_of_a_wall_far_from_its_top_and_from_the_ground_has_no_connection() {
     let mut player = Player::flat();
