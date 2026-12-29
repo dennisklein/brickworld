@@ -46,11 +46,11 @@
     },
     "SNP-10": {
       "status": "done",
-      "note": "Wheel 0.5 studs, [ and ] 0.25 studs. The first step starts at the distance of the ghost."
+      "note": "Wheel 0.5 studs, [ and ] 0.25 studs. The first step starts at the distance of the ghost. A block or a brick in front of the distance is the target, as with automatic snap. Automatic snap comes back when the camera leaves the place. The label below the crosshair shows the distance. See the deviations."
     },
     "SNP-11": {
       "status": "done",
-      "note": "Middle click or 0."
+      "note": "Middle click or 0. A red ghost at the manual distance tells this below the crosshair."
     },
     "OBJ-07": {
       "status": "partial",
@@ -66,7 +66,7 @@
     },
     "C-06": {
       "status": "done",
-      "note": "A red ghost always has the text \"Blocked\" or \"No connection\"."
+      "note": "A red ghost always has the text \"Blocked\" or \"No connection\". At the manual distance the text also has the distance and the way back to automatic snap."
     },
     "G-08": {
       "status": "done",

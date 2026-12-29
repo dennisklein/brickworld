@@ -26,8 +26,8 @@
       "ids": [
         "SNP-09"
       ],
-      "what": "With automatic snap the brick stays on the outer side of the surface that the crosshair is on. It does not go through a thin roof to hang below it when the top is blocked.",
-      "why": "The player points at one side of a thing. A pose on its other side is a surprise."
+      "what": "With automatic snap the brick stays on the outer side of the surface that the crosshair is on, or it goes to a free pose beside that surface: the brick reaches the plane of the surface and the player can see it. An example is the top of a wall when the crosshair is on the face of the wall near its top. A brick does not go fully behind that plane: it does not hang below a roof that the player points at from above.",
+      "why": "The player points at one side of a thing. A pose that this thing hides is a surprise. But a player in front of a wall that is higher than the camera sees only the face of the wall, and wants the next brick on the wall."
     },
     {
       "ids": [
