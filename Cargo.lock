@@ -237,9 +237,12 @@ name = "e2e"
 version = "0.1.0"
 dependencies = [
  "brick-core",
+ "brick-fixtures",
  "brick-pack",
  "brick-save",
+ "brick-snap",
  "brick-terrain",
+ "brick-tools",
  "serde_json",
 ]
 

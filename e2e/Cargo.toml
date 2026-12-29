@@ -17,3 +17,8 @@ serde_json.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+brick-fixtures.workspace = true
+brick-snap.workspace = true
+brick-tools.workspace = true
