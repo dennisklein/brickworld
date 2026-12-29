@@ -6,20 +6,6 @@ use std::path::{Path, PathBuf};
 
 const PLAY: &str = "#start .start-play";
 
-/// Clicks with the left button at the center of the first element that is `selector`.
-fn click(page: &mut Page, selector: &str) {
-    let center = page.eval(&format!(
-        "(() => {{ const box = document.querySelector({}).getBoundingClientRect(); \
-         return [box.x + box.width / 2, box.y + box.height / 2]; }})()",
-        json!(selector)
-    ));
-    let (x, y) = (&center[0], &center[1]);
-    for kind in ["mousePressed", "mouseReleased"] {
-        let event = json!({ "type": kind, "x": x, "y": y, "button": "left", "clickCount": 1 });
-        page.call("Input.dispatchMouseEvent", event);
-    }
-}
-
 fn visible(selector: &str) -> String {
     format!("document.querySelector({})?.checkVisibility()", json!(selector))
 }
@@ -39,7 +25,7 @@ fn b_09_the_first_click_starts_the_sound_and_captures_the_mouse() {
     page.wait_for(&visible(PLAY), 10);
     assert_eq!(page.eval("outputs.length"), json!(0), "no sound before the click");
 
-    click(&mut page, PLAY);
+    page.click(PLAY);
     page.wait_for("document.pointerLockElement?.id === 'game'", 10);
     page.wait_for("!document.querySelector('#start')", 10);
     page.wait_for("outputs.length === 1 && outputs[0].state === 'running'", 10);
@@ -53,9 +39,9 @@ fn g_25_the_credits_page_names_the_sources_and_their_licenses() {
     page.wait_for(&visible(PLAY), 10);
     // The start screen and the panel have the same button.
     for button in ["#start .start-link", "#ui-panel-links button"] {
-        click(&mut page, button);
+        page.click(button);
         page.wait_for(&visible("#credits"), 10);
-        click(&mut page, "#credits button");
+        page.click("#credits button");
         page.wait_for("!document.querySelector('#credits').open", 10);
     }
     let text = page.eval("document.querySelector('#credits').textContent").to_string();
@@ -128,14 +114,6 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
-/// Loads the page again and waits for the game.
-fn reload(page: &mut Page) {
-    page.eval("window.old = true");
-    page.call("Page.reload", json!({}));
-    page.wait_for("!window.old && document.body", START_SECONDS);
-    page.wait_for_game();
-}
-
 #[test]
 fn b_09_the_game_starts_again_without_a_network_and_a_reload_gives_a_new_version() {
     let site = Site::new();
@@ -148,18 +126,18 @@ fn b_09_the_game_starts_again_without_a_network_and_a_reload_gives_a_new_version
     let index = site.0.join("index.html");
     let html = std::fs::read_to_string(&index).unwrap();
     std::fs::write(&index, html.replace("<body>", "<body data-new>")).unwrap();
-    reload(&mut page);
+    page.reload();
     assert_eq!(page.eval("document.body.dataset.new"), json!(""));
 
     // Only the page is missing: the stored page must not get the new brick pack.
     std::fs::remove_file(&index).unwrap();
     std::fs::write(site.0.join("pack/pack.json"), "{}").unwrap();
-    reload(&mut page);
+    page.reload();
     let stored = page.eval("document.body.dataset.new === undefined");
     assert_eq!(stored, json!(true), "the worker answers with its own page");
 
     // The server has no file: the stored files start the game.
     std::fs::remove_dir_all(&site.0).unwrap();
-    reload(&mut page);
+    page.reload();
     assert_eq!(page.root_attribute("data-pack-bricks").as_deref(), Some("80"));
 }

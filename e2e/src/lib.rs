@@ -8,8 +8,15 @@
 //! [`BROWSERS`] that the computer has.
 //!
 //! [`Page::call`] sends each command of the Chrome DevTools Protocol, so a test can
-//! also press keys (`Input.dispatchKeyEvent`), move the mouse and take screenshots
-//! (`Page.captureScreenshot`).
+//! do all that a browser can, for example take a screenshot
+//! (`Page.captureScreenshot`). [`Page::play`], [`Page::key`], [`Page::look`] and
+//! [`Page::press`] use the game as a player does. [`worlds`] makes large worlds for
+//! [`Page::open_world`].
+//!
+//! TIME. The game counts at most 0.1 seconds for each frame, and the browser without
+//! a graphics card draws only some frames per second. So a hold time of the game is
+//! longer than the same time on the clock: wait for the result with
+//! [`Page::wait_for`], not for a time.
 
 pub mod worlds;
 
@@ -30,6 +37,8 @@ pub const BASE_PATH: &str = "/brickworld/";
 pub const START_SECONDS: u64 = 60;
 /// The id of the element with the error that stops the game (`brick_core::ui::FATAL_ID`).
 const FATAL_ID: &str = "fatal";
+/// The id of the file input of "Open world" (`brick-save`).
+const SAVE_FILE_ID: &str = "save-file";
 
 /// Names of browser programs, in the order in which they are tried.
 pub const BROWSERS: [&str; 5] =
@@ -121,6 +130,8 @@ pub struct Page {
     session: String,
     next_id: u64,
     folder: PathBuf,
+    /// Where the mouse pointer is, in pixels of the page.
+    mouse: (f64, f64),
     _one_browser: MutexGuard<'static, u32>,
 }
 
@@ -176,6 +187,7 @@ impl Page {
             session,
             next_id: 0,
             folder,
+            mouse: (0.0, 0.0),
             _one_browser: runs,
         };
         let target = page.call("Target.createTarget", json!({ "url": url }));
@@ -187,6 +199,12 @@ impl Page {
 
     /// Sends one command of the DevTools Protocol and returns its result.
     pub fn call(&mut self, method: &str, params: Value) -> Value {
+        self.try_call(method, params).unwrap_or_else(|error| panic!("{method} failed: {error}"))
+    }
+
+    /// Sends one command of the DevTools Protocol. `Err` has the error of the browser,
+    /// for example for a script while the page loads again.
+    fn try_call(&mut self, method: &str, params: Value) -> Result<Value, Value> {
         self.next_id += 1;
         let mut message = json!({ "id": self.next_id, "method": method, "params": params });
         if !self.session.is_empty() {
@@ -204,8 +222,10 @@ impl Page {
             let answer: Value = serde_json::from_slice(&answer).expect("the answer is JSON");
             // Messages without this id are events.
             if answer["id"] == json!(self.next_id) {
-                assert!(answer["error"].is_null(), "{method} failed: {}", answer["error"]);
-                return answer["result"].clone();
+                return match &answer["error"] {
+                    Value::Null => Ok(answer["result"].clone()),
+                    error => Err(error.clone()),
+                };
             }
         }
     }
@@ -227,10 +247,16 @@ impl Page {
     pub fn wait_for(&mut self, expression: &str, seconds: u64) {
         let end = Instant::now() + Duration::from_secs(seconds);
         // During the load the document can be empty: an error is "not true at this time".
+        // The same applies when the browser refuses the script because the page
+        // loads again at that moment.
         let attempt = format!(
             "(() => {{ try {{ return Boolean({expression}) }} catch {{ return false }} }})()"
         );
-        while self.eval(&attempt) != json!(true) {
+        let params = json!({ "expression": attempt, "returnByValue": true });
+        while self
+            .try_call("Runtime.evaluate", params.clone())
+            .map_or(true, |result| result["result"]["value"] != json!(true))
+        {
             assert!(
                 Instant::now() < end,
                 "no \"{expression}\" after {seconds} s:\n{}",
@@ -261,6 +287,123 @@ impl Page {
         let fatal =
             self.eval(&format!("document.getElementById({})?.textContent", json!(FATAL_ID)));
         assert_eq!(self.root_attribute("data-fatal"), None, "the page shows an error: {fatal}");
+    }
+}
+
+/// What a player does.
+impl Page {
+    /// True when the first element that is `selector` shows on the page.
+    pub fn shows(&mut self, selector: &str) -> bool {
+        let shows = format!("document.querySelector({})?.checkVisibility()", json!(selector));
+        self.eval(&shows) == json!(true)
+    }
+
+    fn mouse_event(&mut self, kind: &str, button: &str) {
+        let (x, y) = self.mouse;
+        let event = json!({ "type": kind, "x": x, "y": y, "button": button, "clickCount": 1 });
+        self.call("Input.dispatchMouseEvent", event);
+    }
+
+    /// Clicks with the left button at the center of the first element that is `selector`.
+    pub fn click(&mut self, selector: &str) {
+        let center = self.eval(&format!(
+            "(() => {{ const box = document.querySelector({}).getBoundingClientRect(); \
+             return [box.x + box.width / 2, box.y + box.height / 2]; }})()",
+            json!(selector)
+        ));
+        let number = |value: &Value| value.as_f64().expect("the element has a place");
+        self.mouse = (number(&center[0]), number(&center[1]));
+        self.press("left");
+    }
+
+    /// Pushes and releases a mouse button where the pointer is: "left", "right" or
+    /// "middle". With a captured mouse, the game gets the click at the crosshair.
+    pub fn press(&mut self, button: &str) {
+        self.hold_button(button, true);
+        self.hold_button(button, false);
+    }
+
+    /// Pushes or releases a mouse button, for a drag.
+    pub fn hold_button(&mut self, button: &str, down: bool) {
+        self.mouse_event(if down { "mousePressed" } else { "mouseReleased" }, button);
+    }
+
+    /// Moves the mouse by this number of pixels, in small steps as a hand does. With a
+    /// captured mouse this turns the view: a positive `dy` looks down (CAM-03).
+    pub fn look(&mut self, dx: f64, dy: f64) {
+        const STEPS: u32 = 8;
+        for _ in 0..STEPS {
+            self.mouse.0 += dx / f64::from(STEPS);
+            self.mouse.1 += dy / f64::from(STEPS);
+            self.mouse_event("mouseMoved", "none");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    /// Pushes or releases a key. `code` is the position of the key on the keyboard,
+    /// for example "KeyF" or "ShiftLeft" (B-08).
+    pub fn hold_key(&mut self, code: &str, down: bool) {
+        let kind = if down { "keyDown" } else { "keyUp" };
+        self.call("Input.dispatchKeyEvent", json!({ "type": kind, "code": code, "key": code }));
+    }
+
+    /// Pushes and releases a key. The game sees it in its next frame.
+    pub fn key(&mut self, code: &str) {
+        self.hold_key(code, true);
+        std::thread::sleep(Duration::from_millis(60));
+        self.hold_key(code, false);
+    }
+
+    /// B-09: clicks "Click to play" on the start screen and waits until the game has
+    /// the mouse.
+    pub fn play(&mut self) {
+        const PLAY: &str = "#start .start-play";
+        self.wait_for(&format!("document.querySelector({})?.checkVisibility()", json!(PLAY)), 30);
+        self.click(PLAY);
+        self.wait_for("document.pointerLockElement?.id === 'game'", 10);
+        // The game reads the capture in its next frame, and only then it accepts keys
+        // (UI-08). The UI hides its click text in that frame.
+        self.wait_for("document.querySelector('.ui-prompt')?.hidden", 10);
+    }
+
+    /// B-06: gives a world file to "Open world", as the file dialog does. A world with
+    /// changes asks a question first: this is for a new world.
+    pub fn open_world(&mut self, file: &Path) {
+        let input =
+            json!({ "expression": format!("document.getElementById({})", json!(SAVE_FILE_ID)) });
+        let input = self.call("Runtime.evaluate", input);
+        let id = input["result"]["objectId"].as_str().expect("the page has the file input");
+        self.call("DOM.setFileInputFiles", json!({ "files": [file], "objectId": id }));
+    }
+
+    /// Loads the page again and waits for the game.
+    pub fn reload(&mut self) {
+        self.eval("window.old = true");
+        self.call("Page.reload", json!({}));
+        self.wait_for("!window.old && document.body", START_SECONDS);
+        self.wait_for_game();
+    }
+
+    /// The JavaScript expression for the value of a row of the panel.
+    fn panel_row(name: &str) -> String {
+        format!(
+            "[...document.querySelectorAll('.ui-row')].find(row => row.checkVisibility() && \
+             row.firstElementChild?.textContent === {})?.lastElementChild.textContent",
+            json!(name)
+        )
+    }
+
+    /// The value of a row of the panel, for example "World" or "Tool" (UI-02). The
+    /// panel shows a change some frames later: see [`Page::wait_for_panel`].
+    pub fn panel(&mut self, name: &str) -> String {
+        self.eval(&Self::panel_row(name)).as_str().unwrap_or_default().to_string()
+    }
+
+    /// Waits until a row of the panel has this value, or a different value if `equal`
+    /// is false.
+    pub fn wait_for_panel(&mut self, name: &str, equal: bool, value: &str, seconds: u64) {
+        let compare = if equal { "===" } else { "!==" };
+        self.wait_for(&format!("{} {compare} {}", Self::panel_row(name), json!(value)), seconds);
     }
 }
 

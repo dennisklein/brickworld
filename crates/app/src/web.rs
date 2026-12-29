@@ -2,6 +2,7 @@
 
 use crate::setup::{App, DevOptions, Loaded, build};
 use brick_core::pack::BrickPack;
+use brick_core::save::SaveStatus;
 use brick_core::ui::FATAL_ID;
 use wasm_bindgen::prelude::*;
 use web_sys::{Document, Window};
@@ -59,7 +60,7 @@ async fn run() -> Result<(), String> {
         drop(window.request_animation_frame(callback.as_ref().unchecked_ref()));
     };
     let request_again = request.clone();
-    let (mut last, mut frames, mut bricks) = (None::<f64>, 0u64, usize::MAX);
+    let (mut last, mut frames, mut bricks, mut saved) = (None::<f64>, 0u64, usize::MAX, None);
     *frame.borrow_mut() = Some(Closure::new(move |now: f64| {
         let dt = last.map_or(0.0, |last| ((now - last) / 1000.0).clamp(0.0, MAX_FRAME_SECONDS));
         last = Some(now);
@@ -74,6 +75,12 @@ async fn run() -> Result<(), String> {
         if count != bricks {
             bricks = count;
             set("data-bricks", &count.to_string());
+        }
+        // For the browser tests: the browser has the world as it is now.
+        let idle = game.save.status() == SaveStatus::Idle;
+        if saved != Some(idle) {
+            saved = Some(idle);
+            set("data-saved", if idle { "true" } else { "false" });
         }
         if let Some(callback) = again.borrow().as_ref() {
             request_again(callback);
