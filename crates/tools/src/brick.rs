@@ -49,13 +49,22 @@ impl BrickTool {
         let Game { snap, world, pack, terrain, .. } = game;
         let mut result = snap.solve(&SnapContext { world, pack, terrain: &**terrain }, &request);
         // G-13: the engine knows the reach of 140 studs, but not the edge of the visible
-        // world, which can be nearer.
+        // world, which can be nearer. The pose can be nearer than the thing behind the
+        // crosshair: a brick that goes past the edge of a tower stays at the tower
+        // (SNP-07).
         let (reach, full) = (game.reach(), f64::from(REACH_STUDS * STUD));
         if request.mode == SnapMode::Auto
             && reach < full
             && cast(game, &ray, full).is_some_and(|hit| hit.distance() > reach)
         {
-            result.status = SnapStatus::OutOfReach;
+            let local = result.pose.pos.as_dvec3();
+            let pos = match result.pose.frame {
+                Frame::Object(id) => game.world.object(id).map_or(local, |o| o.to_world(local)),
+                Frame::World | Frame::Studio => local,
+            };
+            if pos.distance(ray.origin) > reach {
+                result.status = SnapStatus::OutOfReach;
+            }
         }
         Some((part, result))
     }
@@ -361,14 +370,20 @@ mod tests {
         player.game.state.settings.render_distance = 2;
         let brick = player.put(Frame::World);
         player.look(0.0, 0.5);
+        let ray = player.game.camera.pose().aim_ray();
         for (distance, too_far) in [(1000.0, false), (1500.0, true)] {
             player.script().hit = Some((brick.id, distance));
+            player.script().pos = ray.at(distance).round().as_ivec3();
             player.frame();
             assert_eq!(player.game.tool_status.out_of_reach, too_far);
             assert_eq!(player.ghost().is_none(), too_far);
             player.click(Action::Primary);
             assert_eq!(player.game.world.bricks().count(), 2);
         }
+        // SNP-07: the brick stays at a near tower, and the crosshair is past its edge.
+        player.script().pos = ray.at(400.0).round().as_ivec3();
+        player.frame();
+        assert!(!player.game.tool_status.out_of_reach && player.ghost().is_some());
         // The engine reports the reach of 140 studs.
         player.game.state.settings.render_distance = 8;
         player.script().status = SnapStatus::OutOfReach;

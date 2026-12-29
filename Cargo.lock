@@ -236,6 +236,10 @@ dependencies = [
 name = "e2e"
 version = "0.1.0"
 dependencies = [
+ "brick-core",
+ "brick-pack",
+ "brick-save",
+ "brick-terrain",
  "serde_json",
 ]
 

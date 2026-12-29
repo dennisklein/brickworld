@@ -1,3 +1,440 @@
 {
-  "items": {}
+  "items": {
+    "B-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The credits page gives the authors and the licenses: MIT, CC BY 2.0 for LDraw and CC BY-SA 4.0 for the LDCad data, with the changes."
+    },
+    "B-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera flies in all directions and through the ground. Shift flies down. W two times flies fast. H goes to the start point, and a new load keeps the camera position."
+    },
+    "B-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The button \"Full screen\" works. F11 belongs to the browser and has no test."
+    },
+    "B-06": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. \"Download world\" gives save.bin, and \"Open world\" reads it again with all 368 bricks of the test world. \"New world\" asks first. The browser asks before a close only while a change is not stored. A second tab cannot build and says why. Firefox asks the player before it keeps the data."
+    },
+    "B-09": {
+      "status": "done",
+      "note": "The start screen has the only text \"Click to play\". The start without a network was examined in Chromium (browser test) and in Firefox 162. The start of the sound in Firefox and the installation as an app have no test."
+    },
+    "B-10": {
+      "status": "done",
+      "note": "Firefox 162 on a virtual screen, with input from WebDriver: during a captured mouse, a right drag with Shift digs with the height of the box, no menu opens and the mouse stays captured. With a free mouse, Shift and a right click open the menu of Firefox, which a page cannot prevent. Then the game does not use the mouse. A test with a real mouse is open."
+    },
+    "B-11": {
+      "status": "done",
+      "note": "Examined in Chromium and in Firefox 162 on Linux. Safari and Edge have no test."
+    },
+    "C-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. A brick snaps on an object, joins it and flies with it. The Delete tool removes one brick of an object."
+    },
+    "C-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Examined in the best quality with software graphics: shadows, contact shading, the blue sky, the night sky of the setting, the star sky of the studio, and no fog except the fade of the last chunk."
+    },
+    "C-06": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "C-07": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "C-09": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "C-10": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "C-11": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "CAM-01": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera flies in all directions and through the ground. Shift flies down. W two times flies fast. H goes to the start point, and a new load keeps the camera position."
+    },
+    "CAM-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera flies in all directions and through the ground. Shift flies down. W two times flies fast. H goes to the start point, and a new load keeps the camera position."
+    },
+    "CAM-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera flies in all directions and through the ground. Shift flies down. W two times flies fast. H goes to the start point, and a new load keeps the camera position."
+    },
+    "CAM-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. \"Click to play\" only captures the mouse. Also examined in Firefox 162."
+    },
+    "CAM-06": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera stops when the window loses the focus while W is down."
+    },
+    "CAM-07": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The button \"Full screen\" works. F11 belongs to the browser and has no test."
+    },
+    "CAM-08": {
+      "status": "done",
+      "note": "Played in the page build with Chromium. Esc closes a picker. Esc with a captured mouse has no test: a browser that a program controls does not get this key. The steps after the release of the mouse were examined with a release from a script."
+    },
+    "CAT-02": {
+      "status": "verified",
+      "note": "Each of the 80 bricks was examined in the best quality in a test world (e2e::worlds::catalog): studs, hollow undersides, slopes and round shapes are correct."
+    },
+    "CAT-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The picker shows 80 images with the number below each one and the name on hover. A click selects the brick, starts the Brick tool and captures the mouse again."
+    },
+    "CAT-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The picker shows 80 images with the number below each one and the name on hover. A click selects the brick, starts the Brick tool and captures the mouse again."
+    },
+    "CAT-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The picker shows 80 images with the number below each one and the name on hover. A click selects the brick, starts the Brick tool and captures the mouse again."
+    },
+    "COL-01": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The picker has the 11 colors in 4 columns, with the name on hover."
+    },
+    "COL-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. P shows the drop crosshair in the selected color. A hold with a turn of the view paints each block below the crosshair. Trans Neon Orange is translucent."
+    },
+    "COL-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The picker has the 11 colors in 4 columns, with the name on hover."
+    },
+    "COL-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. P shows the drop crosshair in the selected color. A hold with a turn of the view paints each block below the crosshair. Trans Neon Orange is translucent."
+    },
+    "COL-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. P shows the drop crosshair in the selected color. A hold with a turn of the view paints each block below the crosshair. Trans Neon Orange is translucent."
+    },
+    "COL-07": {
+      "status": "done",
+      "note": "The pack gives a fixed color only to the prints (test col_07_* in crates/pack), and the renderer keeps it. Paint on a printed tile was not played."
+    },
+    "G-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "G-05": {
+      "status": "verified",
+      "note": "Browser test g_05_*: a studio build of 300 bricks spawns in front of the player, and J takes it immediately. Played in the page build with Chromium. "
+    },
+    "G-07": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "G-08": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool."
+    },
+    "G-09": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "G-11": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "G-15": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool."
+    },
+    "G-16": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Examined in the best quality with software graphics: shadows, contact shading, the blue sky, the night sky of the setting, the star sky of the studio, and no fog except the fade of the last chunk."
+    },
+    "G-18": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The picker shows 80 images with the number below each one and the name on hover. A click selects the brick, starts the Brick tool and captures the mouse again."
+    },
+    "G-20": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Trees and plants stand on the generated ground, approximately 3 for each chunk, and none near the start point."
+    },
+    "G-21": {
+      "status": "done",
+      "note": "The game has no invisible thing. A ray and a collision use only the boxes of bricks that show, and terrain."
+    },
+    "G-22": {
+      "status": "partial",
+      "note": "Not measured on a graphics card, so 60 FPS is not proven. Measured with 5,000 real bricks at render distance 8, with software graphics: the frame function takes 1.4 ms without movement and 4 ms in flight (7 ms at most). The best quality has 390 to 655 draw calls and 2.1 to 3.7 million triangles for each frame, the lowest quality 280 to 550 draw calls and 0.4 to 2.0 million. The browser test g_22_* keeps a limit of 8 ms and 1,000 draw calls. A slow game first makes distant studs simpler (render/quality.rs)."
+    },
+    "G-23": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera flies in all directions and through the ground. Shift flies down. W two times flies fast. H goes to the start point, and a new load keeps the camera position."
+    },
+    "G-24": {
+      "status": "verified",
+      "note": "Browser test sav_01_*: a brick and the tool are there again after a new load. Played in the page build with Chromium. The settings of the panel and the color also stay."
+    },
+    "G-25": {
+      "status": "done",
+      "note": "Played in the page build with Chromium. The sliders for volume and mouse sensitivity and the credits page are there. Nobody heard the sounds: the test machine has no sound device. By the code, the wind sound follows the camera speed, also during the flight of an object."
+    },
+    "G-26": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "G-27": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "G-28": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The camera flies in all directions and through the ground. Shift flies down. W two times flies fast. H goes to the start point, and a new load keeps the camera position."
+    },
+    "GEN-01": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The page is Rust compiled to WebAssembly, it draws with WebGL 2 and it has no server program."
+    },
+    "GEN-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. A test world shows each of the 80 real bricks, and the game has no substitute for a brick. G-22 has the result for the speed."
+    },
+    "NON-01": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-02": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-03": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-04": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-05": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-06": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-07": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-08": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "NON-09": {
+      "status": "verified",
+      "note": "The list of the game actions (core/src/input.rs) and the panels have no such function. Played in the page build with Chromium. The picker has only the image grid, and a brick in the air stays there."
+    },
+    "OBJ-01": {
+      "status": "verified",
+      "note": "Browser test g_05_*: a studio build of 300 bricks spawns in front of the player, and J takes it immediately. Played in the page build with Chromium. "
+    },
+    "OBJ-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "OBJ-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "OBJ-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "OBJ-07": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "OBJ-08": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. O opens the studio with its panel: brick count, brick, color, remove switch, front arrow, discard, spawn and back. The first brick is free. P and T do nothing. The build stays after O and after a new load. A hold of 1 second on the Discard button empties the studio."
+    },
+    "OBJ-09": {
+      "status": "verified",
+      "note": "Browser test g_05_*: a studio build of 300 bricks spawns in front of the player, and J takes it immediately. Played in the page build with Chromium. "
+    },
+    "OBJ-11": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. A brick snaps on an object, joins it and flies with it. The Delete tool removes one brick of an object."
+    },
+    "PRT-01": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "PRT-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "PRT-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "PRT-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "PRT-06": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "PRT-08": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "REM-01": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "REM-02": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "REM-03": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "REM-04": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "REM-05": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "REM-06": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "REM-09": {
+      "status": "verified",
+      "note": "Browser test rem_01_*: an object of 600 bricks flies and the camera returns. Played in the page build with Chromium. The box \"Object Control\" shows. F, T and O do nothing. The mouse turns the object. G parks it. A hold on Delete removes it."
+    },
+    "SAV-01": {
+      "status": "verified",
+      "note": "Browser test sav_01_*: a brick and the tool are there again after a new load. Played in the page build with Chromium. The settings of the panel and the color also stay."
+    },
+    "SAV-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. \"Download world\" gives save.bin, and \"Open world\" reads it again with all 368 bricks of the test world. \"New world\" asks first. The browser asks before a close only while a change is not stored. A second tab cannot build and says why. Firefox asks the player before it keeps the data."
+    },
+    "SAV-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. \"Download world\" gives save.bin, and \"Open world\" reads it again with all 368 bricks of the test world. \"New world\" asks first. The browser asks before a close only while a change is not stored. A second tab cannot build and says why. Firefox asks the player before it keeps the data."
+    },
+    "SNP-07": {
+      "status": "done",
+      "note": "With automatic snap, the brick follows the crosshair past the edge of a tower of bricks and holds on its end studs (tests snp_07_* in crates/snap). The deviation list has the limits of this rule."
+    },
+    "SNP-10": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The wheel and the keys [ and ] set the distance, and a middle click sets automatic snap again."
+    },
+    "SNP-11": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The wheel and the keys [ and ] set the distance, and a middle click sets automatic snap again."
+    },
+    "TER-01": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Blocks have round studs. T starts the Terrain tool, and T again changes between studs and smooth tiles."
+    },
+    "TER-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "TER-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "TER-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "TER-08": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "TER-09": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "TER-10": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Place, fill, delete drag, Shift for the height, cancel with the other button, the label with the size, and the thin red box. A fill of 79,143 blocks around 5,000 bricks took 14 ms in its frame and went around the bricks."
+    },
+    "UI-01": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool."
+    },
+    "UI-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool. The line \"Bricks\" counts only the bricks of the world, without the studio build."
+    },
+    "UI-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool."
+    },
+    "UI-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium, in the best quality. The checkbox shows thin lines between the terrain blocks."
+    },
+    "UI-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium, in the best quality. The checkbox gives each terrain block a very small brightness change. Without it the blocks have one brightness (C-08)."
+    },
+    "UI-06": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool."
+    },
+    "UI-07": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The ghost is green or red with \"No connection\". Q, E and the arrow keys turn and tilt it. The panel shows the brick with yaw, pitch and roll. Each tool has its crosshair: plus, square, drop and red X."
+    },
+    "UI-08": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. The panel shows the live data and the help of the tool. The slider shows \"8 chunks, 256 studs\" and changes the number of chunks. With an open picker the keys do nothing, and the mouse is captured again when it closes. P or R again goes back to the last build tool."
+    },
+    "VIS-02": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Examined in the best quality with software graphics: shadows, contact shading, the blue sky, the night sky of the setting, the star sky of the studio, and no fog except the fade of the last chunk."
+    },
+    "VIS-03": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Examined in the best quality with software graphics: shadows, contact shading, the blue sky, the night sky of the setting, the star sky of the studio, and no fog except the fade of the last chunk."
+    },
+    "VIS-05": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Examined in the best quality with software graphics: shadows, contact shading, the blue sky, the night sky of the setting, the star sky of the studio, and no fog except the fade of the last chunk."
+    },
+    "VIS-08": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Examined in the best quality with software graphics: shadows, contact shading, the blue sky, the night sky of the setting, the star sky of the studio, and no fog except the fade of the last chunk."
+    },
+    "WLD-04": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Trees and plants stand on the generated ground, approximately 3 for each chunk, and none near the start point."
+    },
+    "WLD-06": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Blocks have round studs. T starts the Terrain tool, and T again changes between studs and smooth tiles."
+    },
+    "WLD-07": {
+      "status": "verified",
+      "note": "Played in the page build with Chromium. Blocks have round studs. T starts the Terrain tool, and T again changes between studs and smooth tiles."
+    }
+  }
 }

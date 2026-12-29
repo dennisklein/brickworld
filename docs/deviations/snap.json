@@ -11,8 +11,8 @@
       "ids": [
         "SNP-07"
       ],
-      "what": "With automatic snap, a long brick hangs over by half its length at most. An overhang where only the last studs hold the brick needs manual snap.",
-      "why": "Automatic snap puts the middle of the brick at the crosshair. Past the edge of the support, the crosshair is on a different surface."
+      "what": "With automatic snap, a brick goes past an edge by more than half its length only from bricks of the world or of the studio build, not from terrain or from an object, and only when the surface below the crosshair is more than 2 brick heights away. In the other cases this overhang needs manual snap. A brick that the player moves off the top of a wall stays at that height while a stud holds it. Then it goes down to a floor that is far below.",
+      "why": "A hill is a stair with steps of 1 plate: there each step would hold the brick back. Next to a low step, the player usually wants the brick on the surface that the crosshair is on. A cantilever needs a brick that stays at its height past the edge, and the engine cannot know if the player wants the cantilever or the floor: a crosshair that comes from the floor gives the floor."
     },
     {
       "ids": [

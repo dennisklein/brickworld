@@ -14,6 +14,9 @@
 //! 4. SELECTION. The pose of the frame before stays while it is almost as near as
 //!    the nearest candidate. If not, the candidate with the most contacts among the
 //!    nearest ones is the result.
+//! 5. PAST THE EDGE (SNP-07). With automatic snap, a brick that is on other bricks
+//!    follows the crosshair past their edge, at the same height, while one stud or
+//!    more holds it. See [`Engine::past_the_edge`].
 
 use crate::engine::{Engine, point_to_object};
 use crate::hash::FastSet;
@@ -38,6 +41,10 @@ const STICKY: f64 = 4.0;
 /// SNP-09: among the poses that are not farther from the aim than the nearest pose
 /// plus this length, the one with the most contacts is the result.
 const MANY: f64 = 6.0;
+/// SNP-07: a pose past an edge wins only when the pose on the surface below the
+/// crosshair is farther from it than this length. It is 2.5 studs, a little more
+/// than 2 brick heights.
+const EDGE: f64 = SEARCH;
 /// G-13: the reach of automatic snap.
 const REACH: f64 = (REACH_STUDS * STUD) as f64;
 /// The largest distance at which a surface can show. A surface between the reach and
@@ -59,8 +66,11 @@ struct Found {
 /// The surface that automatic snap starts from, in a frame.
 struct Surface {
     frame: Frame,
+    /// In the space of the frame.
     point: DVec3,
     normal: DVec3,
+    /// From the start of the ray to the hit, which is the same in each space.
+    distance: f64,
 }
 
 /// All that a candidate is examined against.
@@ -228,9 +238,28 @@ impl Engine {
         let aim_of = |surface: &Surface| {
             surface.point + surface.normal * held.half().dot(surface.normal.abs())
         };
-        if let Some(surface) = self.surface(ctx, ray, REACH, request.space) {
-            let aim = aim_of(&surface);
-            return match self.search(ctx, surface.frame, &held, aim, Some(&surface), request) {
+        let surface = self.surface(ctx, ray, REACH, request.space);
+        let usual = surface.as_ref().map(|surface| {
+            let aim = aim_of(surface);
+            (aim, self.search(ctx, surface.frame, &held, aim, Some(surface), request))
+        });
+        if let Some(over) = self.past_the_edge(ctx, home, &held, request, surface.as_ref()) {
+            // The pose on the surface below the crosshair wins when it is near: the
+            // ghost goes down a small step at once. It also wins on an object, which
+            // is a different thing than the bricks that hold the held brick.
+            let usual_wins =
+                surface.as_ref().zip(usual.as_ref()).is_some_and(|(surface, usual)| {
+                    let near =
+                        |found: Found| found.pos.as_dvec3().distance(over.pos.as_dvec3()) <= EDGE;
+                    surface.frame != home
+                        || usual.1.is_some_and(|found| !found.blocked && near(found))
+                });
+            if !usual_wins {
+                return found(home, over);
+            }
+        }
+        if let Some((surface, (aim, best))) = surface.as_ref().zip(usual) {
+            return match best {
                 Some(best) => found(surface.frame, best),
                 None => result(surface.frame, free(aim), SnapStatus::NoConnection, 0),
             };
@@ -268,20 +297,73 @@ impl Engine {
                 // stud of the block is.
                 let inward = hit.point - hit.face.vector().as_dvec3() * f64::from(HALF_STUD);
                 let point = DVec3::new(inward.x, top, inward.z);
-                return Some(Surface { frame: Frame::World, point, normal: DVec3::Y });
+                let (frame, distance) = (Frame::World, hit.distance);
+                return Some(Surface { frame, point, normal: DVec3::Y, distance });
             }
             let normal = hit.face.vector().as_dvec3();
-            return Some(Surface { frame: Frame::World, point: hit.point, normal });
+            let (frame, distance) = (Frame::World, hit.distance);
+            return Some(Surface { frame, point: hit.point, normal, distance });
         }
         let hit = brick?;
+        let (frame, distance) = (hit.frame, hit.t);
         Some(match hit.stud {
             Some((base, dir)) => {
                 let normal = dir.vector().as_dvec3();
                 let above = (hit.point - base.as_dvec3()).dot(normal);
-                Surface { frame: hit.frame, point: hit.point - normal * above, normal }
+                Surface { frame, point: hit.point - normal * above, normal, distance }
             }
-            None => Surface { frame: hit.frame, point: hit.point, normal: hit.normal },
+            None => Surface { frame, point: hit.point, normal: hit.normal, distance },
         })
+    }
+
+    /// SNP-07: the pose of a brick that the player moves past the edge of the bricks
+    /// that hold it, so a long brick can hold on only its end studs.
+    ///
+    /// The pose of the frame before is on studs of other bricks, or hangs below them.
+    /// The flat side where they touch continues as an invisible surface. When the ray
+    /// goes through it before it hits a thing, the brick stays at that height and
+    /// follows the crosshair, while it has a contact and nothing is in its way. Past
+    /// that, the result is `None` and the usual search has its turn.
+    ///
+    /// Terrain does not hold a brick in this way: on a hill, each step would be an edge.
+    fn past_the_edge(
+        &self,
+        ctx: &SnapContext,
+        home: Frame,
+        held: &Shape,
+        request: &SnapRequest,
+        hit: Option<&Surface>,
+    ) -> Option<Found> {
+        let previous = request.previous.filter(|p| p.frame == home && p.rot == request.rot)?;
+        let index = self.frame(home)?;
+        // A connector of the held brick that a brick holds, and the way out of that brick.
+        let (point, normal) = held.conns.iter().find_map(|conn| {
+            let (at, facing) = (previous.pos + conn.pos, conn.dir.opposite());
+            let holds = match conn.kind {
+                ConnectorKind::Socket => index.has(ConnectorKind::Stud, at, facing),
+                ConnectorKind::Stud => index.has(ConnectorKind::Socket, at, facing),
+                ConnectorKind::Tube => pocket_corners(conn.dir)
+                    .iter()
+                    .all(|corner| index.has(ConnectorKind::Stud, at + *corner, facing)),
+            };
+            holds.then(|| (at.as_dvec3(), facing.vector().as_dvec3()))
+        })?;
+        // The player looks at the side of the surface where the held brick is.
+        let ray = &request.ray;
+        let toward = ray.dir.dot(normal);
+        if toward > -1e-6 {
+            return None;
+        }
+        let distance = (point - ray.origin).dot(normal) / toward;
+        // A thing that the ray hits first is the target, also the bricks that hold
+        // the held brick: then the usual search gives the same height.
+        let limit = hit.map_or(REACH, |hit| hit.distance);
+        if distance <= 0.0 || distance >= limit - 1.0 || distance > REACH {
+            return None;
+        }
+        let surface = Surface { frame: home, point: ray.at(distance), normal, distance };
+        let aim = surface.point + normal * held.half().dot(normal.abs());
+        self.search(ctx, home, held, aim, Some(&surface), request).filter(|found| !found.blocked)
     }
 
     /// The frames that have bricks near a point of the world or of the studio, each

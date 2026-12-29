@@ -9,7 +9,8 @@
 //!
 //! The module shows its own messages. A caller of the buttons does not ask the player.
 
-use brick_core::save::SaveService;
+use brick_core::pack::BrickPack;
+use brick_core::save::{SaveService, WorldSave};
 
 // Only the browser part and the tests use these.
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
@@ -32,4 +33,16 @@ pub fn create_save() -> Box<dyn SaveService> {
     return Box::new(service::Saver::new(browser::WebBrowser::new()));
     #[cfg(not(target_arch = "wasm32"))]
     Box::new(brick_core::null::NullSave)
+}
+
+/// The bytes of `save.bin` for a world (B-06). The button "Open world" reads them.
+/// Tests and tools make world files with it.
+pub fn world_file(save: &WorldSave, pack: &BrickPack) -> Vec<u8> {
+    format::encode(save, &format::UnknownBricks::default(), pack)
+}
+
+/// The world of a `save.bin`, without the bricks that the pack does not have. `None`:
+/// the bytes are not a world that this version can read.
+pub fn read_world_file(file: &[u8], pack: &BrickPack) -> Option<WorldSave> {
+    format::decode(file, &format::PartIds::new(pack)).ok().map(|(save, _)| save)
 }

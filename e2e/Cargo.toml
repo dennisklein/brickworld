@@ -9,6 +9,10 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
+brick-core.workspace = true
+brick-pack.workspace = true
+brick-save.workspace = true
+brick-terrain.workspace = true
 serde_json.workspace = true
 
 [lints]
