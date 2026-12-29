@@ -5,7 +5,7 @@
 //! the frame before. It gives the engine the pose that the player sees, so the engine
 //! stays on it (SNP-09).
 
-use crate::aim::{cast, delete_brick};
+use crate::aim::{cast, delete_brick, target_behind_reach};
 use brick_core::game::Game;
 use brick_core::glam::{DQuat, DVec3};
 use brick_core::input::{Action, ActionEvent, ActionPhase, ActionSource};
@@ -142,14 +142,18 @@ impl BrickTool {
         self.pose = Some(pose);
         self.suspended = mode == SnapMode::Auto && game.state.snap != SnapMode::Auto;
         let out_of_reach = status == SnapStatus::OutOfReach;
-        let label = label(status, mode);
+        // G-13: the pale crosshair and the label say "too far away", because no ghost
+        // shows then. The label is only for a target that the player can see.
+        let label = match status {
+            SnapStatus::OutOfReach => target_behind_reach(game).map(|_| "Too far away".to_string()),
+            _ => label(status, mode),
+        };
         // SNP-10: one step of the wheel has no effect, so the label tells what the
         // wheel does.
         let label = label.or_else(|| self.wheel.map(|_| WHEEL_HINT.to_string()));
         self.status = ToolStatus { label, at_limit: false, out_of_reach };
         let state = if status == SnapStatus::Ok { GhostState::Valid } else { GhostState::Invalid };
-        // G-13: only the pale crosshair says "too far away". C-06: a red ghost always has
-        // one of the two labels.
+        // C-06: a red ghost always has one of the two labels.
         let ghost = GhostSpec { part, color: game.state.color, pose, state };
         game.render.set_ghost((!out_of_reach).then_some(ghost));
     }
@@ -694,6 +698,8 @@ mod tests {
             player.frame();
             assert_eq!(player.game.tool_status.out_of_reach, too_far);
             assert_eq!(player.ghost().is_none(), too_far);
+            // The player cannot see a target behind the edge, so no label tells of it.
+            assert_eq!(player.game.tool_status.label, None);
             player.click(Action::Primary);
             assert_eq!(player.game.world.bricks().count(), 2);
         }
@@ -706,6 +712,14 @@ mod tests {
         player.script().status = SnapStatus::OutOfReach;
         player.frame();
         assert!(player.game.tool_status.out_of_reach && player.ghost().is_none());
+        assert_eq!(player.game.tool_status.label, None);
+        // The player sees the target behind the reach: the brick is not there, and the
+        // label tells why.
+        player.script().hit = Some((brick.id, 3000.0));
+        player.frame();
+        assert!(player.game.tool_status.out_of_reach && player.ghost().is_none());
+        assert_eq!(player.game.tool_status.label.as_deref(), Some("Too far away"));
+        player.script().hit = Some((brick.id, 1500.0));
         // With manual snap the brick is at its distance, so a far surface is no problem.
         player.script().status = SnapStatus::Ok;
         player.game.state.settings.render_distance = 2;
