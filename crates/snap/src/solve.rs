@@ -8,6 +8,9 @@
 //! 2. CANDIDATES. Each pair of a connector of the held brick and a connector near
 //!    the aim that fit together gives one pose. Positions are integers, so two pairs
 //!    that give the same pose give exactly the same position.
+//!    A pose is a candidate when its center is not farther than 2.5 studs from the
+//!    aim, or when the aim is in the body of the brick: a long brick goes where it
+//!    fits, for example between two walls or with its end at a wall.
 //! 3. ORDER. The candidates are examined from the nearest to the aim outward. A
 //!    candidate needs one or more contacts and no collision. The collision test costs
 //!    the most, so it comes last and stops early.
@@ -40,7 +43,8 @@ use brick_core::units::{CHUNK_STUDS, HALF_STUD, PLATE, REACH_STUDS, RENDER_DISTA
 use brick_core::units::{SNAP_DISTANCE_MAX_STUDS, SNAP_DISTANCE_MIN_STUDS, STUD, STUD_RADIUS};
 use brick_core::world::Frame;
 
-/// How far the center of the brick can be from the aim: 2.5 studs.
+/// How far the center of the brick can be from the aim: 2.5 studs. A brick that is
+/// longer can be farther away, while the aim is in its body.
 const SEARCH: f64 = 2.5 * STUD as f64;
 /// SNP-09: the pose of the frame before stays while it is not farther from the aim
 /// than the nearest pose plus this length.
@@ -442,7 +446,7 @@ impl Engine {
         aim: DVec3,
         held: &Shape,
     ) -> impl Iterator<Item = (Frame, DVec3)> + use<'a> {
-        let reach = held.half() + DVec3::splat(SEARCH + f64::from(STUD));
+        let reach = reach(held);
         let objects = self.objects().filter(move |_| home == Frame::World).filter_map(move |o| {
             let (frame, local) = (Frame::Object(o.id), point_to_object(o, aim));
             let extent = self.frame(frame)?.extent()?;
@@ -472,7 +476,7 @@ impl Engine {
             return None;
         }
         // All poses that the search can return have their connectors in this box.
-        let reach = held.half() + DVec3::splat(SEARCH + f64::from(STUD));
+        let (half, reach) = (held.half(), reach(held));
         let region = Aabb::new(aim - reach, aim + reach);
         let mut scratch = Vec::new();
         let mut scene =
@@ -495,10 +499,10 @@ impl Engine {
         // One pose for each pair of connectors that fit together.
         let ideal = aim - held.center();
         let mut candidates: Vec<(f64, IVec3)> = Vec::new();
-        let (surface, eye) = match limit {
-            Limit::Free => (None, None),
-            Limit::InFront(surface) => (Some(surface), None),
-            Limit::InFrontOrSeen(surface, eye) => (Some(surface), Some(eye)),
+        let (surface, eye, long) = match limit {
+            Limit::Free => (None, None, true),
+            Limit::InFront(surface) => (Some(surface), None, false),
+            Limit::InFrontOrSeen(surface, eye) => (Some(surface), Some(eye), true),
         };
         let behind = |pos: IVec3| {
             surface.is_some_and(|surface| {
@@ -506,8 +510,14 @@ impl Engine {
             })
         };
         let mut add = |pos: IVec3| {
-            let distance = pos.as_dvec3().distance_squared(ideal);
-            if distance <= SEARCH * SEARCH && (eye.is_some() || !behind(pos)) {
+            let offset = pos.as_dvec3() - ideal;
+            let distance = offset.length_squared();
+            // The brick is near the aim, or it is a long brick that has the aim in its
+            // body. Thus a brick that fits between two walls in one place only goes
+            // there from each point between the walls. Past an edge, the brick stays
+            // near the crosshair (SNP-07).
+            let near = distance <= SEARCH * SEARCH || (long && offset.abs().cmple(half).all());
+            if near && (eye.is_some() || !behind(pos)) {
                 candidates.push((distance, pos));
             }
         };
@@ -586,6 +596,14 @@ impl Engine {
                 .then_with(|| b.pos.to_array().cmp(&a.pos.to_array()))
         })
     }
+}
+
+/// How far from the aim a connector of a pose can be that the search accepts: the
+/// center of the brick is not farther from the aim than 2.5 studs or, for a long
+/// brick, than half of its size.
+fn reach(held: &Shape) -> DVec3 {
+    let half = held.half();
+    half + half.max(DVec3::splat(SEARCH)) + DVec3::splat(f64::from(STUD))
 }
 
 /// SNP-02: true for a stud that is in the socket of a brick, and for a socket with a
