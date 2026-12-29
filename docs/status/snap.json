@@ -34,7 +34,7 @@
     },
     "SNP-09": {
       "status": "done",
-      "note": "The middle of the brick goes to the crosshair, on the outer side of the surface or beside it where the player can see the pose: a brick goes on a wall from the face of the wall near its top. Among poses that are almost equally near, the pose with more contacts wins. The pose of the frame before stays while it is almost as near as the nearest pose."
+      "note": "The middle of the brick goes to the crosshair, on the outer side of the surface or beside it where the player can see the pose: a brick goes on a wall from the face of the wall near its top. Among poses that are almost equally near, the pose with more contacts wins. The pose of the frame before stays while it is almost as near as the nearest pose. A brick that is longer than 5 studs can be farther from the crosshair while the aim is in its body: it goes between two walls where it fits, and it stops with its end at a wall."
     },
     "SNP-10": {
       "status": "done",
