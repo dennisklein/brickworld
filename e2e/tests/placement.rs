@@ -42,30 +42,60 @@ fn snp_09_the_ghost_is_green_on_the_ground_from_each_distance() {
 }
 
 #[test]
-fn snp_10_one_step_of_the_wheel_does_not_stop_the_placement_nearer_to_the_target() {
+fn snp_10_one_step_of_the_wheel_alone_has_no_effect() {
+    let mut player = Player::flat();
+    let ghost = player.look_at(on_ground(), 20.0, -35.0, 14.0);
+    // The wheel moves a little, and the player does not see it. The ghost stays, and
+    // a label tells for a moment what the wheel does.
+    let after = player.wheel(-1);
+    assert_eq!(player.snap_mode(), SnapMode::Auto);
+    assert_eq!(after.ghost, ghost.ghost);
+    assert_eq!(after.label.as_deref(), Some("Wheel: one more step sets the distance"));
+    // The same when the wheel goes back, and for a step much later.
+    player.wheel(1);
+    assert_eq!(player.snap_mode(), SnapMode::Auto);
+    (0..70).for_each(|_| drop(player.frame()));
+    assert_eq!(player.frame(), ghost);
+    player.wheel(1);
+    assert_eq!(player.snap_mode(), SnapMode::Auto);
+}
+
+#[test]
+fn snp_10_the_manual_distance_never_stops_the_placement_on_the_thing_at_the_crosshair() {
     let mut player = Player::flat();
     let ghost = player.look_at(on_ground(), 20.0, -35.0, 14.0);
     assert!(ghost.green());
-    // The wheel moves a little, and the player does not see it.
-    player.wheel(-1);
-    assert!(matches!(player.snap_mode(), SnapMode::Manual { .. }));
+    player.wheel(-2);
+    assert_eq!(player.frame().label.as_deref(), Some("Distance 13.25 studs"));
+    // The player looks at the result for some seconds.
+    (0..130).for_each(|_| drop(player.frame()));
+    let manual = player.snap_mode();
+    assert!(matches!(manual, SnapMode::Manual { .. }));
     // Nearer to the target, the ghost stays on the ground.
     for studs in [13.0, 12.0, 11.0] {
         let seen = player.look_at(on_ground(), 20.0, -35.0, studs);
         assert_eq!((seen.ghost, &seen.label), (ghost.ghost, &None), "from {studs} studs");
-        assert!(matches!(player.snap_mode(), SnapMode::Manual { .. }));
     }
     // A little farther away, the ghost is in front of the ground at its distance, and
     // the label tells that distance.
     let far = player.look_at(on_ground(), 20.0, -35.0, 17.5);
     assert_eq!(far.label.as_deref(), Some("Distance 13.25 studs"));
-    // With nothing near the distance, the ghost is red in the air. The label tells
-    // why, and what to do.
+    // The player turns to a target that is much farther away than the distance. No
+    // connection is near the distance, so the brick goes on that target.
     let pose = player.game.camera.pose();
+    let target = pose.pos + (on_ground() - pose.pos) * 3.0;
+    let target = DVec3::new(target.x, f64::from(GROUND), target.z);
+    let seen = player.look_from(pose.pos, target);
+    assert!(seen.green() && seen.label.is_none(), "{seen:?}");
+    assert!(seen.pos().as_dvec3().distance(target) < 2.0 * f64::from(STUD), "{seen:?}");
+    // With nothing at the crosshair, the ghost is red in the air at the distance. The
+    // label tells why, and what to do.
     let air = player.stand(pose.pos, pose.yaw, 0.3);
     let label = air.label.clone().unwrap_or_default();
     assert!(!air.green() && label.starts_with("No connection at 13.25 studs."), "{air:?}");
     assert!(label.ends_with("Middle click: automatic"), "{label}");
+    // The distance stayed all the time, for the place where the player set it.
+    assert_eq!(player.snap_mode(), manual);
     player.look_at(on_ground(), 20.0, -35.0, 17.5);
     // SNP-11: one input gives automatic snap again.
     let auto = player.action(Action::SnapAuto);
@@ -74,10 +104,29 @@ fn snp_10_one_step_of_the_wheel_does_not_stop_the_placement_nearer_to_the_target
 }
 
 #[test]
-fn snp_10_a_wheel_step_has_no_effect_at_the_next_place() {
+fn snp_10_the_ghost_shows_a_step_of_the_distance_and_goes_back_to_the_target() {
+    let mut player = Player::flat();
+    let ghost = player.look_at(on_ground(), 20.0, -35.0, 30.0);
+    // The player turns the wheel: the brick comes nearer, away from the ground.
+    let stepped = player.wheel(-12);
+    let label = stepped.label.clone().unwrap_or_default();
+    assert!(!stepped.green() && label.starts_with("No connection at "), "{stepped:?}");
+    // Nothing is there. Two seconds later the brick is on the ground again.
+    (0..130).for_each(|_| drop(player.frame()));
+    assert_eq!(player.frame(), ghost);
+    // One step of the wheel alone has no effect again. The next step starts at the
+    // brick that the player sees.
+    assert_eq!(player.wheel(-1).ghost, ghost.ghost);
+    let next = player.wheel(-1);
+    assert_eq!(next.label.as_deref(), Some("Distance 29.25 studs"));
+    assert!(next.green() && (next.pos() - ghost.pos()).abs().max_element() <= STUD, "{next:?}");
+}
+
+#[test]
+fn snp_10_the_manual_distance_has_no_effect_at_the_next_place() {
     let mut player = Player::flat();
     player.look_at(on_ground(), 20.0, -35.0, 14.0);
-    player.wheel(-1);
+    player.wheel(-2);
     assert!(matches!(player.snap_mode(), SnapMode::Manual { .. }));
     // The player flies away from the target, and to a different target.
     for (target, studs) in [(on_ground(), 30.0), (on_ground() + DVec3::X * 400.0, 9.0)] {
