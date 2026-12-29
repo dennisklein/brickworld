@@ -9,7 +9,7 @@ use brick_core::input::{Action, ActionEvent, ActionPhase, ActionSource};
 use brick_core::math::{Aabb, Ray};
 use brick_core::null::FixedCamera;
 use brick_core::render::{GhostSpec, Overlay, RenderFrame, RenderHost, TerrainChunkMesh};
-use brick_core::rot::Rot;
+use brick_core::rot::{Axis, Rot};
 use brick_core::snap::{BrickHit, SnapContext, SnapEngine, SnapPose, SnapRequest, SnapResult};
 use brick_core::snap::{SnapSpace, SnapStatus};
 use brick_core::state::ToolId;
@@ -27,6 +27,8 @@ pub const GROUND: f64 = (FlatTerrain::GROUND * PLATE) as f64;
 /// The answers of the snap engine, and what the tool asked and showed.
 pub struct Script {
     pub status: SnapStatus,
+    /// The answer for a brick with its top not up, if it is different.
+    pub status_tilted: Option<SnapStatus>,
     pub frame: Frame,
     pub pos: IVec3,
     /// The brick on each ray, and its distance.
@@ -43,7 +45,9 @@ impl SnapEngine for TestSnap {
         let mut script = self.0.borrow_mut();
         script.requests.push(*request);
         let pose = SnapPose { frame: script.frame, pos: script.pos, rot: request.rot };
-        SnapResult { status: script.status, pose, contacts: 1 }
+        let tilted = request.rot.apply_axis(Axis::PY) != Axis::PY;
+        let status = script.status_tilted.filter(|_| tilted).unwrap_or(script.status);
+        SnapResult { status, pose, contacts: 1 }
     }
     fn raycast(
         &mut self,
@@ -93,6 +97,7 @@ impl Player {
     pub fn new(tool: ToolId) -> Self {
         let script = Rc::new(RefCell::new(Script {
             status: SnapStatus::Ok,
+            status_tilted: None,
             frame: Frame::World,
             pos: IVec3::ZERO,
             hit: None,
