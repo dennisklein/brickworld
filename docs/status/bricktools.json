@@ -22,7 +22,7 @@
     },
     "PRT-06": {
       "status": "done",
-      "note": "The up arrow moves the top of the brick away from the player, the down arrow to the player. The tilt axis is the axis of the frame nearest to the right side of the view."
+      "note": "The up arrow moves the top of the brick away from the player, the down arrow to the player. The tilt axis is the axis of the frame nearest to the right side of the view. When a tilted brick has no connection where the upright brick connects, the label tells the keys that put it upright, for example \"No connection. The brick is tilted: push ↓\"."
     },
     "PRT-07": {
       "status": "done",
@@ -66,7 +66,7 @@
     },
     "C-06": {
       "status": "done",
-      "note": "A red ghost always has the text \"Blocked\" or \"No connection\". At the manual distance the text also has the distance and the way back to automatic snap."
+      "note": "A red ghost always has the text \"Blocked\" or \"No connection\". At the manual distance the text also has the distance and the way back to automatic snap. When the tilt of the brick is the cause, the text also has the tilt and the keys that end it."
     },
     "G-08": {
       "status": "done",
