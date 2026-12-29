@@ -14,6 +14,11 @@
       "ids": ["C-06", "SNP-10", "SNP-11"],
       "what": "At the manual distance, the label below the crosshair is longer: \"Distance 13.75 studs\" with a green ghost, and \"No connection at 13.75 studs. Middle click: automatic\" or \"Blocked at ...\" with a red ghost. The red label shows for 2 seconds after a step, and while the crosshair is on nothing.",
       "why": "The panel was the only place that showed manual snap. The player looks at the crosshair, and must see there why the brick is not on the surface and how to get automatic snap again."
+    },
+    {
+      "ids": ["C-06", "PRT-06"],
+      "what": "With automatic snap, when a tilted brick has no connection and the same brick upright connects at the crosshair, the label is \"No connection. The brick is tilted: push ↓\" in place of \"No connection\". The label names the keys that put the brick upright from its direction now, with the text on the keys of the keyboard of the player (B-08): one arrow key, two times ↑, or a turn key and an arrow key. On an object that lies on its side, the label tries the way up that the player sees and then the way up of the object.",
+      "why": "A tilted brick has its studs at the side or below, so it connects in no place on the ground or on top of a brick. The tilt stays for the next bricks. A player who pushes an arrow key to move gets a red ghost in each place, and \"No connection\" does not tell the cause or the way back. Where the upright brick has no connection either, the tilt is not the cause and the label does not change."
     }
   ]
 }

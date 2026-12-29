@@ -32,6 +32,32 @@ const WHEEL_START_SECONDS: f64 = 1.0;
 const MANUAL_STEP_SECONDS: f64 = 2.0;
 /// The label after one step of the wheel.
 const WHEEL_HINT: &str = "Wheel: one more step sets the distance";
+/// PRT-06: the label of a red ghost when the tilt of the brick is the cause. The keys
+/// that put the brick upright follow.
+const TILT_HINT: &str = "No connection. The brick is tilted: push ";
+/// PRT-06: the keys that can put a tilted brick upright again. The first entry that
+/// does it is the shortest way.
+const UPRIGHT_KEYS: [&[Action]; 14] = {
+    use Action::{
+        RotateLeft as Left, RotateRight as Right, TiltBack as Back, TiltForward as Forward,
+    };
+    [
+        &[Back],
+        &[Forward],
+        &[Right],
+        &[Left],
+        &[Forward, Forward],
+        &[Right, Back],
+        &[Right, Forward],
+        &[Left, Back],
+        &[Left, Forward],
+        &[Back, Right],
+        &[Back, Left],
+        &[Forward, Right],
+        &[Forward, Left],
+        &[Right, Right],
+    ]
+};
 
 /// The Brick tool.
 #[derive(Default)]
@@ -71,17 +97,15 @@ impl BrickTool {
             return None;
         }
         let ray = game.camera.pose().aim_ray();
-        let in_studio = game.state.place == Place::Studio;
         let mut request = SnapRequest {
             part,
             rot: game.state.rot,
             ray,
             mode: snap_mode(game, &ray),
-            space: if in_studio { SnapSpace::Studio } else { SnapSpace::World },
+            space: space(game),
             previous: self.pose,
         };
         let mut result = ask(game, &request);
-        let (reach, full) = (game.reach(), f64::from(REACH_STUDS * STUD));
         // SNP-10: the manual distance only selects a connection. When it gives none and
         // the crosshair is on a block or a brick, the brick goes there, as with
         // automatic snap. Thus the distance never makes a ghost red where the player
@@ -90,27 +114,13 @@ impl BrickTool {
         if request.mode != SnapMode::Auto
             && result.status != SnapStatus::Ok
             && self.stepped <= 0.0
-            && cast(game, &ray, reach).is_some()
+            && cast(game, &ray, game.reach()).is_some()
         {
             request.mode = SnapMode::Auto;
             result = ask(game, &request);
         }
-        // G-13: the engine knows the reach of 140 studs, but not the edge of the visible
-        // world, which can be nearer. The pose can be nearer than the thing behind the
-        // crosshair: a brick that goes past the edge of a tower stays at the tower
-        // (SNP-07).
-        if request.mode == SnapMode::Auto
-            && reach < full
-            && cast(game, &ray, full).is_some_and(|hit| hit.distance() > reach)
-        {
-            let local = result.pose.pos.as_dvec3();
-            let pos = match result.pose.frame {
-                Frame::Object(id) => game.world.object(id).map_or(local, |o| o.to_world(local)),
-                Frame::World | Frame::Studio => local,
-            };
-            if pos.distance(ray.origin) > reach {
-                result.status = SnapStatus::OutOfReach;
-            }
+        if request.mode == SnapMode::Auto && behind_edge(game, &ray, &result.pose) {
+            result.status = SnapStatus::OutOfReach;
         }
         Some((part, request.mode, result))
     }
@@ -146,6 +156,9 @@ impl BrickTool {
         // shows then. The label is only for a target that the player can see.
         let label = match status {
             SnapStatus::OutOfReach => target_behind_reach(game).map(|_| "Too far away".to_string()),
+            SnapStatus::NoConnection if mode == SnapMode::Auto => {
+                self.tilt_hint(game, part).or_else(|| label(status, mode))
+            }
             _ => label(status, mode),
         };
         // SNP-10: one step of the wheel has no effect, so the label tells what the
@@ -156,6 +169,45 @@ impl BrickTool {
         // C-06: a red ghost always has one of the two labels.
         let ghost = GhostSpec { part, color: game.state.color, pose, state };
         game.render.set_ghost((!out_of_reach).then_some(ghost));
+    }
+
+    /// PRT-06: the label of a red ghost when the tilt of the brick is the cause: the
+    /// brick has no connection, but the same brick upright connects at the crosshair.
+    /// A tilted brick has its studs at the side or below, so it connects in almost no
+    /// place. The tilt stays for the next bricks, and one push of an arrow key starts
+    /// it. Thus the label tells the tilt and the keys that end it.
+    ///
+    /// "Upright" is the way up that the player sees. On an object that lies on its
+    /// side (C-03), that is not the +Y axis of the object, where its studs point, so
+    /// +Y is the second direction to try.
+    fn tilt_hint(&self, game: &mut Game, part: PartIndex) -> Option<String> {
+        let (up, right) = self.turn_axes(game);
+        let rot = game.state.rot;
+        let ray = game.camera.pose().aim_ray();
+        for top in [Some(up), (up != Axis::PY).then_some(Axis::PY)].into_iter().flatten() {
+            if rot.apply_axis(Axis::PY) == top {
+                continue;
+            }
+            let Some((keys, upright)) = UPRIGHT_KEYS.iter().find_map(|keys| {
+                let turned = keys.iter().fold(rot, |rot, key| match turn_of(*key, up, right) {
+                    Some((axis, quarter_turns)) => rot.turned(axis, quarter_turns),
+                    None => rot,
+                });
+                (turned.apply_axis(Axis::PY) == top).then_some((keys, turned))
+            }) else {
+                continue;
+            };
+            let (mode, space) = (SnapMode::Auto, space(game));
+            let request = SnapRequest { part, rot: upright, ray, mode, space, previous: None };
+            let result = ask(game, &request);
+            if result.status == SnapStatus::Ok && !behind_edge(game, &ray, &result.pose) {
+                // B-08: the text on the keys of the keyboard of the player.
+                let keys: Vec<String> =
+                    keys.iter().map(|key| game.input_source.key_label(*key)).collect();
+                return Some(format!("{TILT_HINT}{}", keys.join(" ")));
+            }
+        }
+        None
     }
 
     fn hide(&mut self, game: &mut Game) {
@@ -241,6 +293,42 @@ impl BrickTool {
     }
 }
 
+/// PRT-05, PRT-06: the turn that a key gives to the held brick: the axis and the
+/// quarter turns. `up` and `right` are the axes of `BrickTool::turn_axes`.
+fn turn_of(action: Action, up: Axis, right: Axis) -> Option<(Axis, i32)> {
+    match action {
+        // To the left is counter-clockwise from above.
+        Action::RotateLeft => Some((up, 1)),
+        Action::RotateRight => Some((up, -1)),
+        // Forward: the top of the brick goes away from the player.
+        Action::TiltForward => Some((right, -1)),
+        Action::TiltBack => Some((right, 1)),
+        _ => None,
+    }
+}
+
+/// G-13: true when the pose is behind the edge of the visible world. The engine knows
+/// the reach of 140 studs, but not that edge, which can be nearer. The pose can be
+/// nearer than the thing behind the crosshair: a brick that goes past the edge of a
+/// tower stays at the tower (SNP-07).
+fn behind_edge(game: &mut Game, ray: &Ray, pose: &SnapPose) -> bool {
+    let (reach, full) = (game.reach(), f64::from(REACH_STUDS * STUD));
+    if reach >= full || cast(game, ray, full).is_none_or(|hit| hit.distance() <= reach) {
+        return false;
+    }
+    let local = pose.pos.as_dvec3();
+    let pos = match pose.frame {
+        Frame::Object(id) => game.world.object(id).map_or(local, |o| o.to_world(local)),
+        Frame::World | Frame::Studio => local,
+    };
+    pos.distance(ray.origin) > reach
+}
+
+/// The space of the place where the player builds.
+fn space(game: &Game) -> SnapSpace {
+    if game.state.place == Place::Studio { SnapSpace::Studio } else { SnapSpace::World }
+}
+
 /// Asks the snap engine.
 fn ask(game: &mut Game, request: &SnapRequest) -> SnapResult {
     let Game { snap, world, pack, terrain, .. } = game;
@@ -311,12 +399,11 @@ impl Tool for BrickTool {
         match event.action {
             Action::Primary => self.place(game),
             Action::Secondary => delete_brick(game),
-            // To the left is counter-clockwise from above.
-            Action::RotateLeft => game.state.turn_held(up, 1),
-            Action::RotateRight => game.state.turn_held(up, -1),
-            // Forward: the top of the brick goes away from the player.
-            Action::TiltForward => game.state.turn_held(right, -1),
-            Action::TiltBack => game.state.turn_held(right, 1),
+            Action::RotateLeft | Action::RotateRight | Action::TiltForward | Action::TiltBack => {
+                if let Some((axis, quarter_turns)) = turn_of(event.action, up, right) {
+                    game.state.turn_held(axis, quarter_turns);
+                }
+            }
             Action::SnapNearer | Action::SnapFarther => {
                 let studs = if event.action == Action::SnapNearer { -step } else { step };
                 match event.source {
@@ -390,6 +477,126 @@ mod tests {
             player.click(Action::Primary);
             assert_eq!(player.game.world.bricks().count(), 0);
         }
+    }
+
+    /// PRT-06: the keys that the label of the tilt names, as actions.
+    fn upright_keys(player: &Player) -> Option<Vec<Action>> {
+        let keys = player.game.tool_status.label.as_deref()?.strip_prefix(TILT_HINT)?;
+        let turns =
+            [Action::TiltForward, Action::TiltBack, Action::RotateLeft, Action::RotateRight];
+        let action = |key: &str| {
+            turns.into_iter().find(|turn| player.game.input_source.key_label(*turn) == key)
+        };
+        Some(keys.split(' ').map(|key| action(key).expect(key)).collect())
+    }
+
+    #[test]
+    fn prt_06_c_06_a_red_ghost_of_a_tilted_brick_tells_the_tilt_and_its_keys() {
+        use Action::{RotateLeft, RotateRight, TiltBack, TiltForward};
+        let mut player = player();
+        // The brick connects here when its top is up.
+        player.script().status_tilted = Some(SnapStatus::NoConnection);
+        player.click(RotateLeft);
+        assert_eq!(player.game.tool_status.label, None, "a turn is not a tilt");
+        for (tilt, back) in [(TiltForward, TiltBack), (TiltBack, TiltForward)] {
+            player.click(tilt);
+            assert_eq!(upright_keys(&player), Some(vec![back]));
+            // The brick with its top down.
+            player.click(tilt);
+            assert_eq!(upright_keys(&player), Some(vec![TiltForward, TiltForward]));
+            player.click(back);
+            // The top points to the side now: an arrow key alone cannot put it up.
+            player.click(RotateLeft);
+            assert_eq!(upright_keys(&player), Some(vec![RotateRight, back]));
+            player.click(RotateRight);
+            player.click(back);
+            assert_eq!(player.game.tool_status.label, None);
+            assert_eq!(player.game.state.rot.apply_axis(Axis::PY), Axis::PY);
+        }
+        // B-08: the label has the text on the keys of the keyboard of the player.
+        player.click(TiltForward);
+        let key = player.game.input_source.key_label(TiltBack);
+        let label = format!("No connection. The brick is tilted: push {key}");
+        assert_eq!(player.game.tool_status.label, Some(label));
+        // The keys of the label put the brick upright from each of the 24 directions.
+        for rot in Rot::all() {
+            player.game.state.rot = rot;
+            player.frame();
+            let Some(keys) = upright_keys(&player) else {
+                assert_eq!(rot.apply_axis(Axis::PY), Axis::PY);
+                continue;
+            };
+            for key in keys {
+                player.click(key);
+            }
+            assert_eq!(player.game.state.rot.apply_axis(Axis::PY), Axis::PY, "{rot:?}");
+            assert_eq!(player.game.tool_status.label, None);
+        }
+    }
+
+    #[test]
+    fn prt_06_c_06_the_label_tells_the_tilt_only_where_the_upright_brick_connects() {
+        let mut player = player();
+        player.click(Action::TiltForward);
+        // No connection for each direction of the brick, for example in the air.
+        player.script().status = SnapStatus::NoConnection;
+        player.frame();
+        assert_eq!(player.game.tool_status.label.as_deref(), Some("No connection"));
+        // The other labels do not change.
+        player.script().status = SnapStatus::Blocked;
+        player.frame();
+        assert_eq!(player.game.tool_status.label.as_deref(), Some("Blocked"));
+        player.script().status = SnapStatus::Ok;
+        player.script().status_tilted = Some(SnapStatus::NoConnection);
+        player.click(Action::SnapNearer);
+        let label = player.game.tool_status.label.clone().unwrap();
+        assert!(label.starts_with("No connection at "), "{label}");
+    }
+
+    #[test]
+    fn prt_06_c_03_on_an_object_the_label_tells_the_keys_for_each_way_up() {
+        // The object lies on its side: its +X axis is up for the player.
+        let quat = DQuat::from_rotation_y(0.3) * DQuat::from_rotation_z(FRAC_PI_2 + 0.2);
+        let on_object = || {
+            let mut player = player();
+            let (object, _) = player.spawn_object(DVec3::new(0.0, 900.0, -200.0), quat);
+            player.script().frame = Frame::Object(object.id);
+            player.frame();
+            player.frame();
+            player
+        };
+        let seen_up = |player: &Player| (quat * player.game.state.rot.apply_f64(DVec3::Y)).y;
+
+        // A place where only a brick with its top along +Y of the object connects, as
+        // on the studs of the object. The player tilts the brick from each direction.
+        for start in Rot::all().filter(|rot| rot.apply_axis(Axis::PY) != Axis::PY) {
+            let mut player = on_object();
+            player.script().status = SnapStatus::Ok;
+            player.script().status_tilted = Some(SnapStatus::NoConnection);
+            player.game.state.rot = start;
+            player.frame();
+            for key in upright_keys(&player).unwrap_or_else(|| panic!("{start:?}")) {
+                player.click(key);
+            }
+            assert_eq!(player.game.state.rot.apply_axis(Axis::PY), Axis::PY, "{start:?}");
+            assert_eq!(player.game.tool_status.label, None);
+        }
+
+        // A place where a brick with its top not along +Y connects. The top of the
+        // brick is +Y of the object, which is at the side for the player.
+        let mut player = on_object();
+        player.script().status = SnapStatus::NoConnection;
+        player.script().status_tilted = Some(SnapStatus::Ok);
+        player.frame();
+        for key in upright_keys(&player).unwrap() {
+            player.click(key);
+        }
+        // The top of the brick is up for the player now.
+        assert!(seen_up(&player) > 0.9);
+        assert_eq!(player.game.tool_status.label, None);
+        player.script().status_tilted = None;
+        player.frame();
+        assert_eq!(player.game.tool_status.label.as_deref(), Some("No connection"));
     }
 
     #[test]
