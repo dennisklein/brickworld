@@ -342,11 +342,11 @@
     },
     "SNP-10": {
       "status": "verified",
-      "note": "Played in the page build with Chromium. The wheel and the keys [ and ] set the distance, and a middle click sets automatic snap again."
+      "note": "Played in the page build with Chromium. One step of the wheel shows a label and changes nothing. Two steps set the distance, and the label shows it. With the distance set, the brick goes on a nearer and on a farther target, and it is red in the air only when the crosshair is on nothing. The keys [ and ] were not played again."
     },
     "SNP-11": {
       "status": "verified",
-      "note": "Played in the page build with Chromium. The wheel and the keys [ and ] set the distance, and a middle click sets automatic snap again."
+      "note": "Played in the page build with Chromium. A middle click sets automatic snap again."
     },
     "TER-01": {
       "status": "verified",
