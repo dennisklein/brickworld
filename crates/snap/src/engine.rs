@@ -100,6 +100,11 @@ impl Engine {
         self.frames.get(&frame)
     }
 
+    /// The pose of an object.
+    pub fn object(&self, id: ObjectId) -> Option<&GameObject> {
+        self.objects.get(&id)
+    }
+
     /// The objects with bricks, in the order of their ids.
     pub fn objects(&self) -> impl Iterator<Item = &GameObject> {
         self.objects.values()

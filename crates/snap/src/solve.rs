@@ -14,7 +14,14 @@
 //! 4. SELECTION. The pose of the frame before stays while it is almost as near as
 //!    the nearest candidate. If not, the candidate with the most contacts among the
 //!    nearest ones is the result.
-//! 5. PAST THE EDGE (SNP-07). With automatic snap, a brick that is on other bricks
+//! 5. BESIDE THE SURFACE. A free pose near the aim whose center is behind the plane
+//!    of the surface is a candidate also, if the brick reaches that plane and the
+//!    player can see it. Thus a brick goes on the top of a wall when the crosshair is
+//!    on the face of the wall near its top, which is the only part of the top that a
+//!    player in front of a high wall can point at. A brick that is fully behind the
+//!    plane is not a candidate: it does not hang below a roof that the player points
+//!    at from above.
+//! 6. PAST THE EDGE (SNP-07). With automatic snap, a brick that is on other bricks
 //!    follows the crosshair past their edge, at the same height, while one stud or
 //!    more holds it. See [`Engine::past_the_edge`].
 
@@ -73,6 +80,20 @@ struct Surface {
     distance: f64,
 }
 
+/// Which poses a search accepts.
+#[derive(Clone, Copy)]
+enum Limit<'a> {
+    /// All poses near the aim: manual snap.
+    Free,
+    /// The center of the brick stays on the outer side of the surface. Thus the ghost
+    /// never goes through the thing that the player points at, for example to hang
+    /// below a roof when its top is blocked.
+    InFront(&'a Surface),
+    /// The same, and also free poses beside the surface: the brick reaches the plane
+    /// of the surface, and the player can see it from this point of the world.
+    InFrontOrSeen(&'a Surface, DVec3),
+}
+
 /// All that a candidate is examined against.
 struct Scene<'a> {
     ctx: &'a SnapContext<'a>,
@@ -85,9 +106,10 @@ struct Scene<'a> {
 }
 
 impl Scene<'_> {
-    /// True when a brick or the terrain has this connector.
+    /// True when a brick or the terrain has this connector, and it is open.
     fn has(&self, kind: ConnectorKind, pos: IVec3, dir: Axis) -> bool {
-        self.index.has(kind, pos, dir) || self.ground.contains(&Conn { kind, pos, dir })
+        (self.index.has(kind, pos, dir) || self.ground.contains(&Conn { kind, pos, dir }))
+            && !covered(self.index, &Conn { kind, pos, dir })
     }
 
     /// The number of connector pairs between the held brick at `pos` and the scene.
@@ -227,7 +249,7 @@ impl Engine {
             let best = self
                 .frames_near(home, aim, &held)
                 .filter_map(|(frame, aim)| {
-                    Some((frame, self.search(ctx, frame, &held, aim, None, request)?))
+                    Some((frame, self.search(ctx, frame, &held, aim, Limit::Free, request)?))
                 })
                 .min_by(|a, b| rank(a, request).total_cmp(&rank(b, request)));
             return match best {
@@ -241,7 +263,8 @@ impl Engine {
         let surface = self.surface(ctx, ray, REACH, request.space);
         let usual = surface.as_ref().map(|surface| {
             let aim = aim_of(surface);
-            (aim, self.search(ctx, surface.frame, &held, aim, Some(surface), request))
+            let limit = Limit::InFrontOrSeen(surface, ray.origin);
+            (aim, self.search(ctx, surface.frame, &held, aim, limit, request))
         });
         if let Some(over) = self.past_the_edge(ctx, home, &held, request, surface.as_ref()) {
             // The pose on the surface below the crosshair wins when it is near: the
@@ -363,7 +386,51 @@ impl Engine {
         }
         let surface = Surface { frame: home, point: ray.at(distance), normal, distance };
         let aim = surface.point + normal * held.half().dot(normal.abs());
-        self.search(ctx, home, held, aim, Some(&surface), request).filter(|found| !found.blocked)
+        let front = Limit::InFront(&surface);
+        self.search(ctx, home, held, aim, front, request).filter(|found| !found.blocked)
+    }
+
+    /// True when the player at `eye` can see the held brick at `pos` of a frame: no
+    /// block and no brick is in front of the center of the brick, or in front of the
+    /// center of one of its sides that look at the player. The brick is free, so a
+    /// thing behind such a point does not hide it.
+    fn sees(
+        &self,
+        ctx: &SnapContext,
+        space: SnapSpace,
+        eye: DVec3,
+        frame: Frame,
+        held: &Shape,
+        pos: IVec3,
+    ) -> bool {
+        let (center, half) = (pos.as_dvec3() + held.center(), held.half());
+        let to_world = |point: DVec3| match frame {
+            Frame::Object(id) => self.object(id).map_or(point, |object| object.to_world(point)),
+            Frame::World | Frame::Studio => point,
+        };
+        let clear = |point: DVec3| {
+            let toward = to_world(point) - eye;
+            let distance = toward.length();
+            if distance < 1.0 {
+                return true;
+            }
+            let ray = Ray { origin: eye, dir: toward / distance };
+            // The point is on the brick, which touches other bricks.
+            let max = distance - 1.0;
+            self.cast(ctx.pack, &ray, max, space).is_none()
+                && (space == SnapSpace::Studio || ctx.terrain.raycast(&ray, max).is_none())
+        };
+        let eye_in_frame = match frame {
+            Frame::Object(id) => self.object(id).map_or(eye, |object| point_to_object(object, eye)),
+            Frame::World | Frame::Studio => eye,
+        };
+        let sides = (0..3).filter_map(|i| {
+            let out = eye_in_frame[i] - center[i];
+            let mut offset = DVec3::ZERO;
+            offset[i] = half[i].copysign(out);
+            (out.abs() > half[i]).then_some(center + offset)
+        });
+        std::iter::once(center).chain(sides).any(clear)
     }
 
     /// The frames that have bricks near a point of the world or of the studio, each
@@ -389,16 +456,14 @@ impl Engine {
     /// The best pose in one frame for a brick whose center wants to be at `aim`.
     /// `None`: no pose near the aim has a contact.
     ///
-    /// With a `surface`, the center of the brick stays on the outer side of it. Thus
-    /// the ghost never goes through the thing that the player points at, for example
-    /// to hang below a roof when its top is blocked.
+    /// `limit` tells which poses the search accepts.
     fn search(
         &self,
         ctx: &SnapContext,
         frame: Frame,
         held: &Shape,
         aim: DVec3,
-        surface: Option<&Surface>,
+        limit: Limit,
         request: &SnapRequest,
     ) -> Option<Found> {
         let empty = FrameIndex::default();
@@ -414,28 +479,35 @@ impl Engine {
             Scene { ctx, frame, index, ground: FastSet::default(), targets: Vec::new() };
         for entry in index.query(&region, &mut scratch) {
             if let Some(def) = ctx.pack.get(entry.part) {
-                let inside = |conn: &Conn| region.contains(conn.pos.as_dvec3());
+                let inside =
+                    |conn: &Conn| region.contains(conn.pos.as_dvec3()) && !covered(index, conn);
                 scene.targets.extend(entry.conns(def).filter(inside));
             }
         }
         if frame == Frame::World {
             let mut ground = Vec::new();
             ctx.terrain.connectors(&region, &mut ground);
-            scene.ground.extend(ground.iter().map(|c| Conn::from(*c)));
-            scene.targets.extend(ground.into_iter().map(Conn::from));
+            let ground = ground.into_iter().map(Conn::from).filter(|conn| !covered(index, conn));
+            scene.ground.extend(ground.clone());
+            scene.targets.extend(ground);
         }
 
         // One pose for each pair of connectors that fit together.
         let ideal = aim - held.center();
         let mut candidates: Vec<(f64, IVec3)> = Vec::new();
-        let in_front = |pos: IVec3| {
-            surface.is_none_or(|surface| {
-                (pos.as_dvec3() + held.center() - surface.point).dot(surface.normal) > -0.01
+        let (surface, eye) = match limit {
+            Limit::Free => (None, None),
+            Limit::InFront(surface) => (Some(surface), None),
+            Limit::InFrontOrSeen(surface, eye) => (Some(surface), Some(eye)),
+        };
+        let behind = |pos: IVec3| {
+            surface.is_some_and(|surface| {
+                (pos.as_dvec3() + held.center() - surface.point).dot(surface.normal) <= -0.01
             })
         };
         let mut add = |pos: IVec3| {
             let distance = pos.as_dvec3().distance_squared(ideal);
-            if distance <= SEARCH * SEARCH && in_front(pos) {
+            if distance <= SEARCH * SEARCH && (eye.is_some() || !behind(pos)) {
                 candidates.push((distance, pos));
             }
         };
@@ -460,6 +532,15 @@ impl Engine {
         });
         candidates.dedup_by_key(|candidate| candidate.1);
 
+        // A pose beside the surface reaches the plane of the surface: the brick is next
+        // to the thing that the player points at, not behind it.
+        let reaches = |pos: IVec3| {
+            surface.is_some_and(|surface| {
+                let front = pos.as_dvec3() + held.center() - surface.point
+                    + surface.normal * held.half().dot(surface.normal.abs());
+                front.dot(surface.normal) > -0.01
+            })
+        };
         let mut valid: Vec<Found> = Vec::new();
         let mut blocked: Option<Found> = None;
         for (distance, pos) in candidates {
@@ -471,9 +552,18 @@ impl Engine {
             if contacts == 0 {
                 continue;
             }
+            let beside = behind(pos);
+            if beside && !reaches(pos) {
+                continue;
+            }
             if scene.blocked(held, pos, &mut scratch) {
-                blocked.get_or_insert(Found { pos, blocked: true, contacts, distance });
-            } else {
+                // The player sees what is in the way at the surface, not beside it.
+                if !beside {
+                    blocked.get_or_insert(Found { pos, blocked: true, contacts, distance });
+                }
+            } else if !beside
+                || eye.is_some_and(|eye| self.sees(ctx, request.space, eye, frame, held, pos))
+            {
                 valid.push(Found { pos, blocked: false, contacts, distance });
             }
         }
@@ -496,6 +586,18 @@ impl Engine {
                 .then_with(|| b.pos.to_array().cmp(&a.pos.to_array()))
         })
     }
+}
+
+/// SNP-02: true for a stud that is in the socket of a brick, and for a socket with a
+/// stud of a brick in it. A pose that uses such a connector is always blocked, and its
+/// ghost would show in the bricks.
+fn covered(index: &FrameIndex, conn: &Conn) -> bool {
+    let other = match conn.kind {
+        ConnectorKind::Stud => ConnectorKind::Socket,
+        ConnectorKind::Socket => ConnectorKind::Stud,
+        ConnectorKind::Tube => return false,
+    };
+    index.has(other, conn.pos, conn.dir.opposite())
 }
 
 /// The order of the results of manual snap in more than one frame: a free pose
