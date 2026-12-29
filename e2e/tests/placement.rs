@@ -6,9 +6,9 @@ mod player;
 
 use brick_core::glam::DVec3;
 use brick_core::input::Action;
-use brick_core::rot::Rot;
+use brick_core::rot::{Axis, Rot};
 use brick_core::snap::SnapMode;
-use brick_core::units::{BRICK, STUD};
+use brick_core::units::{BRICK, PLATE, STUD};
 use player::*;
 
 /// A point on the flat ground, not on a stud.
@@ -179,6 +179,48 @@ fn snp_09_a_player_in_front_of_a_high_wall_builds_it_higher() {
 fn wall_layer(player: &mut Player, layer: i32) {
     for x in [40, 120] {
         player.put("3010", v(x, GROUND + layer * BRICK, 10), Rot::IDENTITY);
+    }
+}
+
+#[test]
+fn snp_09_a_long_brick_goes_between_two_walls_from_each_point_between_them() {
+    let mut player = Player::flat();
+    // Two walls along z, 3 bricks high. The floor between them is 6 studs wide:
+    // x = 20 to 140.
+    for layer in 1..=3 {
+        for x in [10, 150] {
+            player.put("3008", v(x, GROUND + layer * BRICK, 40), Rot::about(Axis::PY, 1));
+        }
+    }
+    let eye = DVec3::new(80.0, f64::from(GROUND + 300), 260.0);
+    // A brick and a plate that are 6 studs long fit in one place only.
+    for (id, height) in [("3009", BRICK), ("3795", PLATE)] {
+        player.hold(id);
+        for x in [23, 35, 60, 80, 105, 125, 137] {
+            let seen = player.look_from(eye, DVec3::new(f64::from(x), f64::from(GROUND), 43.0));
+            assert!(seen.green() && seen.label.is_none(), "{id} at x = {x}: {seen:?}");
+            assert_eq!((seen.pos().x, seen.pos().y), (80, GROUND + height), "{id} at x = {x}");
+        }
+    }
+    // A brick that is 8 studs long does not fit, and the label tells it.
+    player.hold("3008");
+    let seen = player.look_from(eye, DVec3::new(60.0, f64::from(GROUND), 43.0));
+    assert_eq!((seen.green(), seen.label.as_deref()), (false, Some("Blocked")));
+}
+
+#[test]
+fn prt_03_a_long_brick_stops_at_a_wall_and_is_not_blocked() {
+    let mut player = Player::flat();
+    wall(&mut player, 6);
+    // A brick 1 x 8 that points at the wall. The crosshair is on the ground, less than
+    // one stud in front of the wall.
+    player.hold("3008");
+    player.action(Action::RotateLeft);
+    let eye = DVec3::new(80.0, f64::from(GROUND + 200), 300.0);
+    for z in [22, 30, 45, 70] {
+        let seen = player.look_from(eye, DVec3::new(83.0, f64::from(GROUND), f64::from(z)));
+        // The end of the brick is at the front face of the wall.
+        assert_eq!(seen.ghost, Some((true, v(90, GROUND + BRICK, 100))), "z = {z}");
     }
 }
 
