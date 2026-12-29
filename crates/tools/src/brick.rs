@@ -23,6 +23,15 @@ use brick_core::world::{BrickInit, Frame};
 /// SNP-10: the manual snap distance ends when the camera is this far from the place
 /// where the player set it, in studs.
 const MANUAL_LEAVE_STUDS: f64 = 4.0;
+/// SNP-10: one step of the wheel alone does not start the manual snap distance, because
+/// a hand on the mouse moves the wheel by accident. A second step within this time, in
+/// seconds, starts it.
+const WHEEL_START_SECONDS: f64 = 1.0;
+/// SNP-10: for this time after a step, in seconds, the ghost stays at the manual
+/// distance also when it has no connection there, so the player sees the step.
+const MANUAL_STEP_SECONDS: f64 = 2.0;
+/// The label after one step of the wheel.
+const WHEEL_HINT: &str = "Wheel: one more step sets the distance";
 
 /// The Brick tool.
 #[derive(Default)]
@@ -32,6 +41,25 @@ pub struct BrickTool {
     status: ToolStatus,
     /// SNP-10: where the camera was when the player set the manual distance.
     manual_at: Option<DVec3>,
+    /// SNP-10: the manual distance has no effect now, and the ghost is where automatic
+    /// snap puts it.
+    suspended: bool,
+    /// SNP-10: the first step of the wheel, which only makes the tool ready for the
+    /// next one.
+    wheel: Option<FirstStep>,
+    /// SNP-10: the time for which the ghost stays at the manual distance after a step.
+    stepped: f64,
+}
+
+/// SNP-10: one step of the wheel while automatic snap is on.
+#[derive(Clone, Copy)]
+struct FirstStep {
+    action: Action,
+    /// The time in which the next step in this direction starts the manual distance.
+    seconds: f64,
+    /// The step came in this frame. A wheel can give two steps for one movement, and
+    /// they come in the same frame.
+    new: bool,
 }
 
 impl BrickTool {
@@ -44,7 +72,7 @@ impl BrickTool {
         }
         let ray = game.camera.pose().aim_ray();
         let in_studio = game.state.place == Place::Studio;
-        let request = SnapRequest {
+        let mut request = SnapRequest {
             part,
             rot: game.state.rot,
             ray,
@@ -52,13 +80,25 @@ impl BrickTool {
             space: if in_studio { SnapSpace::Studio } else { SnapSpace::World },
             previous: self.pose,
         };
-        let Game { snap, world, pack, terrain, .. } = game;
-        let mut result = snap.solve(&SnapContext { world, pack, terrain: &**terrain }, &request);
+        let mut result = ask(game, &request);
+        let (reach, full) = (game.reach(), f64::from(REACH_STUDS * STUD));
+        // SNP-10: the manual distance only selects a connection. When it gives none and
+        // the crosshair is on a block or a brick, the brick goes there, as with
+        // automatic snap. Thus the distance never makes a ghost red where the player
+        // can build. Immediately after a step, the ghost stays at the distance. The
+        // distance stays also: it has its effect again at the next connection.
+        if request.mode != SnapMode::Auto
+            && result.status != SnapStatus::Ok
+            && self.stepped <= 0.0
+            && cast(game, &ray, reach).is_some()
+        {
+            request.mode = SnapMode::Auto;
+            result = ask(game, &request);
+        }
         // G-13: the engine knows the reach of 140 studs, but not the edge of the visible
         // world, which can be nearer. The pose can be nearer than the thing behind the
         // crosshair: a brick that goes past the edge of a tower stays at the tower
         // (SNP-07).
-        let (reach, full) = (game.reach(), f64::from(REACH_STUDS * STUD));
         if request.mode == SnapMode::Auto
             && reach < full
             && cast(game, &ray, full).is_some_and(|hit| hit.distance() > reach)
@@ -100,8 +140,12 @@ impl BrickTool {
             return self.hide(game);
         };
         self.pose = Some(pose);
-        let label = label(status, mode);
+        self.suspended = mode == SnapMode::Auto && game.state.snap != SnapMode::Auto;
         let out_of_reach = status == SnapStatus::OutOfReach;
+        let label = label(status, mode);
+        // SNP-10: one step of the wheel has no effect, so the label tells what the
+        // wheel does.
+        let label = label.or_else(|| self.wheel.map(|_| WHEEL_HINT.to_string()));
         self.status = ToolStatus { label, at_limit: false, out_of_reach };
         let state = if status == SnapStatus::Ok { GhostState::Valid } else { GhostState::Invalid };
         // G-13: only the pale crosshair says "too far away". C-06: a red ghost always has
@@ -111,7 +155,7 @@ impl BrickTool {
     }
 
     fn hide(&mut self, game: &mut Game) {
-        *self = Self::default();
+        (self.pose, self.status, self.suspended) = (None, ToolStatus::default(), false);
         game.render.set_ghost(None);
     }
 
@@ -145,17 +189,39 @@ impl BrickTool {
         (up, Axis::nearest(right))
     }
 
-    /// SNP-10: the manual distance starts where the ghost is. That is also so when the
-    /// ghost is on a surface in front of the manual distance, so the distance does not
-    /// change where the player cannot see it.
+    /// SNP-10: the manual distance starts where the ghost is. That is also so while
+    /// the distance has no effect and the ghost is where automatic snap puts it, so the
+    /// distance does not change where the player cannot see it.
     fn step_snap(&mut self, game: &mut Game, studs: f64) {
         if let Some(distance) = self.distance(game) {
-            let ray = game.camera.pose().aim_ray();
-            if snap_mode(game, &ray) == SnapMode::Auto {
+            if self.suspended {
                 game.state.snap_auto();
             }
             game.state.step_snap(studs, distance);
-            self.manual_at = Some(ray.origin);
+            self.manual_at = Some(game.camera.pose().pos);
+            self.stepped = MANUAL_STEP_SECONDS;
+            self.suspended = false;
+        }
+    }
+
+    /// SNP-10: a step of the wheel. While the ghost is where automatic snap puts it, the
+    /// first step only makes the tool ready, and a step in the same direction in a
+    /// later frame sets the distance. Thus a wheel that moves one step by accident, or
+    /// one step and back, changes nothing.
+    fn wheel_step(&mut self, game: &mut Game, action: Action, studs: f64) {
+        match self.wheel {
+            _ if game.state.snap != SnapMode::Auto && !self.suspended => {
+                self.step_snap(game, studs);
+            }
+            Some(first) if first.action == action && first.new => {}
+            Some(first) if first.action == action => {
+                self.wheel = None;
+                self.step_snap(game, studs);
+            }
+            _ => {
+                let (seconds, new) = (WHEEL_START_SECONDS, true);
+                self.wheel = Some(FirstStep { action, seconds, new });
+            }
         }
     }
 
@@ -171,7 +237,13 @@ impl BrickTool {
     }
 }
 
-/// SNP-10: the snap mode that the engine gets. The manual distance has an effect only
+/// Asks the snap engine.
+fn ask(game: &mut Game, request: &SnapRequest) -> SnapResult {
+    let Game { snap, world, pack, terrain, .. } = game;
+    snap.solve(&SnapContext { world, pack, terrain: &**terrain }, request)
+}
+
+/// SNP-10: the snap mode that the engine gets first. The manual distance has an effect only
 /// while nothing is in front of it. A block or a brick that the ray hits before that
 /// distance is the target, as with automatic snap: the brick cannot go behind the
 /// thing that the player points at. Thus a player who flies nearer to the target does
@@ -190,7 +262,7 @@ fn snap_mode(game: &mut Game, ray: &Ray) -> SnapMode {
 
 /// The text below the crosshair. C-06: a red ghost always has its reason. A ghost at
 /// the manual distance also shows that distance and the way back to automatic snap
-/// (SNP-11), because a small movement of the wheel starts that mode.
+/// (SNP-11).
 fn label(status: SnapStatus, mode: SnapMode) -> Option<String> {
     let reason = match status {
         SnapStatus::Blocked => Some("Blocked"),
@@ -219,6 +291,7 @@ impl Tool for BrickTool {
     }
 
     fn deactivate(&mut self, game: &mut Game) {
+        *self = Self::default();
         self.hide(game);
     }
 
@@ -240,14 +313,24 @@ impl Tool for BrickTool {
             // Forward: the top of the brick goes away from the player.
             Action::TiltForward => game.state.turn_held(right, -1),
             Action::TiltBack => game.state.turn_held(right, 1),
-            Action::SnapNearer => self.step_snap(game, -step),
-            Action::SnapFarther => self.step_snap(game, step),
+            Action::SnapNearer | Action::SnapFarther => {
+                let studs = if event.action == Action::SnapNearer { -step } else { step };
+                match event.source {
+                    ActionSource::Wheel => self.wheel_step(game, event.action, studs),
+                    ActionSource::Key | ActionSource::Mouse => self.step_snap(game, studs),
+                }
+            }
             Action::SnapAuto => game.state.snap_auto(),
             _ => {}
         }
     }
 
-    fn update(&mut self, game: &mut Game, _dt: f64) {
+    fn update(&mut self, game: &mut Game, dt: f64) {
+        self.stepped = (self.stepped - dt).max(0.0);
+        self.wheel = self.wheel.and_then(|first| {
+            let seconds = first.seconds - dt;
+            (seconds > 0.0).then_some(FirstStep { seconds, new: false, ..first })
+        });
         self.show(game);
     }
 
@@ -385,6 +468,26 @@ mod tests {
         player.script().pos = (eye + DVec3::new(0.0, 12.0, -200.0)).as_ivec3();
         player.frame();
         let manual = |distance_studs| SnapMode::Manual { distance_studs };
+        // One step of the wheel alone has no effect: a hand moves the wheel by accident.
+        // The label tells what the wheel does.
+        player.wheel(Action::SnapFarther);
+        assert_eq!(player.game.tool_status.label.as_deref(), Some(WHEEL_HINT));
+        (0..70).for_each(|_| player.frame());
+        assert_eq!(player.game.tool_status.label, None);
+        player.wheel(Action::SnapFarther);
+        assert_eq!(player.game.state.snap, SnapMode::Auto);
+        // The same for a wheel that goes one step and back,
+        player.wheel(Action::SnapNearer);
+        assert_eq!(player.game.state.snap, SnapMode::Auto);
+        (0..70).for_each(|_| player.frame());
+        // and for a wheel that gives two steps for one movement.
+        let (phase, source) = (ActionPhase::Press, ActionSource::Wheel);
+        let step = ActionEvent { action: Action::SnapFarther, phase, source };
+        player.game.input.push(step);
+        player.game.input.push(step);
+        player.frame();
+        assert_eq!(player.game.state.snap, SnapMode::Auto);
+        // The next step in the same direction counts.
         player.wheel(Action::SnapFarther);
         assert_eq!(player.game.state.snap, manual(10.5));
         player.wheel(Action::SnapNearer);
@@ -413,6 +516,7 @@ mod tests {
         let (pos, pose) = (player.ghost().unwrap().pose.pos.as_dvec3(), player.game.camera.pose());
         let ghost_studs = (pos - DVec3::Y * 12.0 - pose.pos).dot(pose.direction()) / 20.0;
         player.wheel(Action::SnapNearer);
+        player.wheel(Action::SnapNearer);
         let stepped = ((ghost_studs - 0.5) * 4.0).round() / 4.0;
         assert_eq!(player.game.state.snap, manual(stepped));
         // The mode stays, and the distance has its effect in front of the ground.
@@ -428,6 +532,73 @@ mod tests {
     }
 
     #[test]
+    fn snp_10_the_ghost_stays_at_the_distance_for_a_moment_after_a_step() {
+        let mut player = player();
+        let label = |player: &Player| player.game.tool_status.label.clone().unwrap_or_default();
+        let mode = |player: &Player| player.script().requests.last().unwrap().mode;
+        player.frame();
+        // The crosshair is on the ground. The player brings the brick nearer with the
+        // keys, and no connection is there.
+        player.script().status = SnapStatus::NoConnection;
+        player.click(Action::SnapNearer);
+        let SnapMode::Manual { distance_studs: first } = player.game.state.snap else {
+            panic!("the key starts the distance");
+        };
+        // The ghost is at the distance with its label, so the player sees the step.
+        assert_eq!(mode(&player), player.game.state.snap);
+        assert!(label(&player).starts_with("No connection at "), "{}", label(&player));
+        // The next step continues from there.
+        player.click(Action::SnapNearer);
+        let second = SnapMode::Manual { distance_studs: first - 0.25 };
+        assert_eq!((player.game.state.snap, mode(&player)), (second, second));
+        // Two seconds later the brick goes to the ground. The distance stays.
+        (0..130).for_each(|_| player.frame());
+        assert_eq!((player.game.state.snap, mode(&player)), (second, SnapMode::Auto));
+        assert_eq!(label(&player), "No connection");
+        // One step of the wheel alone has no effect then, as with automatic snap.
+        player.wheel(Action::SnapNearer);
+        assert_eq!(player.game.state.snap, second);
+        // A step starts at the ghost, not at a distance that the player cannot see.
+        player.click(Action::SnapNearer);
+        assert_eq!(player.game.state.snap, SnapMode::Manual { distance_studs: first });
+    }
+
+    #[test]
+    fn snp_10_a_distance_with_no_connection_gives_the_pose_of_automatic_snap() {
+        let mut player = player();
+        // The crosshair is on the ground, 200 LDU below the camera. The distance is in
+        // the air in front of the ground.
+        let near = (200.0 / 0.4_f64.sin() / f64::from(STUD)).floor() - 5.0;
+        let manual = SnapMode::Manual { distance_studs: near };
+        let modes = |player: &mut Player, status| {
+            player.game.state.snap = manual;
+            player.script().status = status;
+            player.script().requests.clear();
+            player.frame();
+            player.script().requests.iter().map(|r| r.mode).collect::<Vec<_>>()
+        };
+        player.frame();
+        // A connection at the distance: the engine gets no second question.
+        assert_eq!(modes(&mut player, SnapStatus::Ok), [manual]);
+        let label = format!("Distance {near} studs");
+        assert_eq!(player.game.tool_status.label.as_deref(), Some(&*label));
+        assert_eq!(player.game.state.snap, manual);
+        // No connection there: the brick goes to the ground behind it, and the label
+        // is that of automatic snap. The distance stays for the next connection.
+        for (status, label) in
+            [(SnapStatus::NoConnection, "No connection"), (SnapStatus::Blocked, "Blocked")]
+        {
+            assert_eq!(modes(&mut player, status), [manual, SnapMode::Auto]);
+            assert_eq!(player.game.tool_status.label.as_deref(), Some(label));
+            assert_eq!(player.game.state.snap, manual);
+        }
+        // The crosshair is on nothing: the ghost stays at the distance.
+        player.look(0.0, 0.0);
+        assert_eq!(modes(&mut player, SnapStatus::NoConnection), [manual]);
+        assert_eq!(player.game.state.snap, manual);
+    }
+
+    #[test]
     fn snp_10_automatic_snap_returns_when_the_camera_leaves_the_place() {
         let mut player = player();
         player.look(0.0, 0.0);
@@ -439,6 +610,7 @@ mod tests {
             player.game.state.snap
         };
         player.wheel(Action::SnapNearer);
+        player.wheel(Action::SnapNearer);
         let manual = player.game.state.snap;
         assert!(matches!(manual, SnapMode::Manual { .. }));
         // A small movement and a turn of the view keep the distance.
@@ -449,6 +621,8 @@ mod tests {
         // Farther away, the distance is not for this place.
         assert_eq!(fly(&mut player, 4.5), SnapMode::Auto);
         // A new step counts from the new place.
+        (0..40).for_each(|_| player.frame());
+        player.wheel(Action::SnapNearer);
         player.wheel(Action::SnapNearer);
         assert!(matches!(fly(&mut player, 8.0), SnapMode::Manual { .. }));
         assert_eq!(fly(&mut player, 9.0), SnapMode::Auto);
