@@ -46,7 +46,7 @@
     },
     "SNP-10": {
       "status": "done",
-      "note": "Wheel 0.5 studs, [ and ] 0.25 studs. The first step starts at the distance of the ghost. A block or a brick in front of the distance is the target, as with automatic snap. Automatic snap comes back when the camera leaves the place. The label below the crosshair shows the distance. See the deviations."
+      "note": "Wheel 0.5 studs, [ and ] 0.25 studs. A step starts at the distance of the ghost. With automatic snap, one step of the wheel alone has no effect. A block or a brick at the crosshair is the target when it is in front of the distance or when the distance gives no connection. Automatic snap comes back when the camera leaves the place. The label below the crosshair shows the distance. See the deviations."
     },
     "SNP-11": {
       "status": "done",
@@ -74,7 +74,7 @@
     },
     "G-13": {
       "status": "done",
-      "note": "140 studs, or the edge of the visible world. The crosshair is pale for a visible target behind that. For the Delete tool, only bricks are targets."
+      "note": "140 studs, or the edge of the visible world. The crosshair is pale for a visible target behind that. The Brick tool also shows \"Too far away\" below the crosshair for it, because its ghost does not show. For the Delete tool, only bricks are targets."
     },
     "G-20": {
       "status": "done",

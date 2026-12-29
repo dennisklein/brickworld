@@ -78,7 +78,7 @@
     },
     "PRT-02": {
       "status": "partial",
-      "note": "The renderer draws the ghost with the shape of the brick. The Brick tool sends it."
+      "note": "The renderer draws the ghost with the shape of the brick. The edges of its body are bright in the color of the state, so a green ghost shows on green ground. The Brick tool sends it."
     },
     "OBJ-02": {
       "status": "partial",

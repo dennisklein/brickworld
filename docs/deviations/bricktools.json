@@ -2,17 +2,17 @@
   "deviations": [
     {
       "ids": ["PRT-02", "G-13"],
-      "what": "When the target is too far away, the ghost does not show. Only the crosshair becomes pale.",
-      "why": "A red ghost always gives \"Blocked\" or \"No connection\" as its reason (C-06), and none of the two is correct here."
+      "what": "When the target is too far away, the ghost does not show. The crosshair becomes pale, and the label below it is \"Too far away\" when the player can see the target.",
+      "why": "A red ghost always gives \"Blocked\" or \"No connection\" as its reason (C-06), and none of the two is correct here. With no ghost and no label, the player did not know where the brick was."
     },
     {
       "ids": ["SNP-10"],
-      "what": "The manual snap distance has an effect only while nothing is in front of it. A block or a brick that the crosshair is on in front of that distance is the target, as with automatic snap. A step of the wheel or of the keys starts at the ghost then. Automatic snap comes back when the camera is more than 4 studs from the place where the player set the distance.",
-      "why": "One step of the mouse wheel starts manual snap, and a player can do that and not see it. Then the ghost was at one depth only: nearer to the target it was in the ground and farther away it was in the air, each time red. A brick cannot go behind the thing that the player points at, so that thing is what the player wants. The distance is a distance from the camera, so it is for one place."
+      "what": "The manual snap distance has an effect only where it gives a connection. When a block or a brick at the crosshair is in front of the distance, or when the distance gives no connection and the crosshair is on a block or a brick, the brick goes there, as with automatic snap. The distance stays, and a step of the wheel or of the keys starts at the ghost then. For 2 seconds after a step, the ghost stays at the distance, so the player sees the step. Automatic snap comes back when the camera is more than 4 studs from the place where the player set the distance. While the ghost is where automatic snap puts it, one step of the wheel alone has no effect: the label \"Wheel: one more step sets the distance\" shows, and a second step in the same direction in 1 second sets the distance. The keys [ and ] set it immediately.",
+      "why": "One step of the mouse wheel starts manual snap, and a player can do that and not see it. Then the ghost was at one depth only: nearer to the target it was in the ground and farther away it was in the air, each time red. A brick cannot go behind the thing that the player points at, so that thing is what the player wants. The distance is a distance from the camera, so it is for one place. A red ghost in the air is of no use when the player can build at the crosshair, and a step that starts at a distance without an effect changes nothing that the player can see. A hand on the mouse moves the wheel by one step by accident, but not by two in one direction."
     },
     {
       "ids": ["C-06", "SNP-10", "SNP-11"],
-      "what": "At the manual distance, the label below the crosshair is longer: \"Distance 13.75 studs\" with a green ghost, and \"No connection at 13.75 studs. Middle click: automatic\" or \"Blocked at ...\" with a red ghost.",
+      "what": "At the manual distance, the label below the crosshair is longer: \"Distance 13.75 studs\" with a green ghost, and \"No connection at 13.75 studs. Middle click: automatic\" or \"Blocked at ...\" with a red ghost. The red label shows for 2 seconds after a step, and while the crosshair is on nothing.",
       "why": "The panel was the only place that showed manual snap. The player looks at the crosshair, and must see there why the brick is not on the surface and how to get automatic snap again."
     }
   ]
